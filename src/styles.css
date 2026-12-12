@@ -67,22 +67,22 @@
   color-scheme: dark;
   --background: #151515;
   --foreground: #ededeb;
-  --card: #222222;
-  --card-foreground: #ededeb;
-  --popover: #222222;
-  --popover-foreground: #ededeb;
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
   --primary: #a9d5a6;
   --primary-foreground: #17301d;
   --secondary: #303630;
   --secondary-foreground: #d0e9cc;
   --muted: #303030;
   --muted-foreground: #bdbfba;
-  --accent: #303630;
-  --accent-foreground: #d0e9cc;
-  --destructive: #ffaaa4;
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
+  --destructive: var(--error);
   --border: #454545;
   --input: #858985;
-  --ring: #a9d5a6;
+  --ring: var(--focus);
   --surface: #222222;
   --focus: #a9d5a6;
   --error: #ffaaa4;
@@ -163,6 +163,11 @@ input {
 .button-outline:hover,
 .button-ghost:hover {
   background: var(--secondary);
+}
+.button-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
 }
 .button-ghost {
   background: transparent;
@@ -1409,6 +1414,12 @@ button.hours-record-summary:hover {
   padding: 16px;
   border-radius: 12px;
   box-shadow: none;
+}
+[data-sonner-toaster] [data-sonner-toast].echo-toast[data-type="error"] {
+  border-color: var(--error);
+}
+[data-sonner-toast].echo-toast[data-type="error"] .toast-title {
+  color: var(--error);
 }
 [data-sonner-toast].echo-toast .toast-content {
   flex: 1;

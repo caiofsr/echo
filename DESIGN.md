@@ -77,6 +77,71 @@ components:
     padding: "0.65rem 0.9rem"
 ---
 
+# Brief de design · Echo
+
+> Se este arquivo e o código discordarem, o código vale até a pessoa decidir. Registre o conflito em Open questions. O brief abaixo vem antes da especificação de tokens; a especificação continua a partir de "Design System: Echo".
+
+## Product
+
+Ferramenta web pessoal de um único freelancer para organizar tarefas, registrar o tempo trabalhado e faturar clientes, sem reconstruir períodos e valores em ferramentas separadas. É usada no computador e no celular, com os mesmos dados. O Quadro é a entrada padrão, e o cronômetro global aparece em todas as telas. Tarefa principal: começar a registrar o trabalho em um toque e confiar que horas e faturas estão certas. Detalhes de escopo e regras ficam em `PRODUCT.md` e `docs/planning/echo-v1-spec.md`.
+
+## Audience and voice
+
+Uma pessoa só, a própria dona do produto: técnica, conhece bem o domínio e usa o Echo todo dia. Voz amigável, mas breve. Rótulos são curtos e diretos ("Iniciar", "Fatura emitida"). Estados vazios e confirmações podem ter um toque de calor ("Nada por aqui ainda."). Explicações aparecem só quando há consequência: exclusões, bloqueios, cancelamentos, valores.
+
+Português do Brasil, com o vocabulário de `GLOSSARY.md` (fatura não é recibo; registro de horas não é tarefa). Fuso configurável, America/Recife por padrão. Moedas BRL e USD; o PDF da fatura pode sair em português ou inglês.
+
+## Mood
+
+Palavras: **nítido, acolhedor, confiável**. Bonito, funcional e muito fácil de usar.
+
+Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda parte, gradientes azul e roxo) nem um **ERP corporativo** (tabelas cinza densas, texto miúdo, barras cheias de botões).
+
+## Brand
+
+- Sistema de design no código: shadcn/ui `base-nova` (`components.json`), 10 componentes em `src/components/ui`, 77 variáveis CSS em `src/styles.css`. Fonte do sistema de design: `src/styles.css` e `src/components/ui`; o guia do FigCraft (`Echo.figcraft`, página "Guide") espelha essa fonte. Os valores sincronizados ficam em `design-sync.json`.
+- Tema: **só escuro**. Fundo `#151515`, superfícies `#222222`, texto `#ededeb`, verde primário `#a9d5a6` com texto `#17301d`, seleção `#43654b`, erro `#ffaaa4`.
+- Tipografia: pilha do sistema, sem fonte de exibição. Dígitos de horas e valores em numerais tabulares; cronômetro em monoespaçada.
+- Formas: raio de 8px nos controles e 12px nos contêineres; superfícies planas, separadas por fundo e borda, sem sombras.
+- Ícones: autorais, em SVG editável, feitos com a skill `soft-icons` (18 em `public/icons`, encapsulados por `EchoIcon`).
+- Logo: marca textual "Echo" com ponto verde.
+
+## References
+
+- **Protótipo aprovado, variante B** (`docs/prototypes/echo-prototype.html`): levar a organização e as interações; evitar os dados fictícios e a paleta clara, que deixou de ser o tema.
+- **Things 3**: levar a tipografia cuidada (hierarquia por tamanho e peso, sem caixas em volta), a facilidade de uso (criar e mover com um gesto, sem formulários longos) e os pequenos detalhes (animações curtas e discretas ao concluir ou mover algo); evitar gestos e visual que só funcionam em Mac ou iPhone.
+- **Stripe, faturas e recibos**: levar o documento limpo (quem, o quê, quanto, quando), estados sem ambiguidade (rascunho, emitida, paga, cancelada) e números alinhados em numerais tabulares, à direita; evitar a cara de painel do dashboard, com gráficos e cartões de métricas.
+- **Linear**: levar a nitidez (alinhamento preciso, ícones pequenos e consistentes, nada sobrando) e o quadro fluido (arrastar entre colunas de forma suave e previsível); o que evitar não foi definido (ver Open questions).
+
+## Constraints
+
+- Web, no computador e no celular, com largura mínima de 320px. Até 720px, a navegação desce para uma segunda linha em colunas iguais, e o quadro mostra uma coluna por vez.
+- Só tema escuro. O contraste segue o WCAG AA sobre `#151515` e `#222222`.
+- Foco visível de 2px em todo controle, nomes acessíveis em ações só com ícone e entrada que aceita gerenciadores de senha.
+- Componentes de interface só pelo shadcn/ui, adaptados aos tokens do Echo (`AGENTS.md`).
+- Movimento: pequeno e com propósito (concluir, mover, iniciar e parar), em até cerca de 200ms. `prefers-reduced-motion` remove animações.
+- Nada de ações offline na primeira versão; estados de conexão e de sessão expirada precisam estar desenhados.
+
+## Decisions log
+
+- 2026-12-12: o brief do craft fica no topo do `DESIGN.md` e a especificação de tokens continua abaixo, porque mantém o frontmatter que outras ferramentas leem e evita um segundo arquivo.
+- 2026-12-12: só tema escuro, por escolha da pessoa; o escuro já é o que o app mostra hoje (`className="dark"` em `src/routes/__root.tsx`).
+- 2026-12-12: voz amigável, mas breve; mood nítido, acolhedor, confiável; nunca painel SaaS genérico nem ERP.
+- 2026-12-12: referências escolhidas pela pessoa a partir de três sugestões (Things 3, Stripe e Linear), porque ela não tinha referências próprias.
+- 2026-12-12: brief aprovado pela pessoa.
+- 2026-12-12: sistema de design importado para o FigCraft (`/Users/caio/Documents/ArtCraft MCP/FigCraft/Echo.figcraft`, página "Guide"). Entraram 32 variáveis do tema escuro (27 cores e 5 raios), na coleção `echo`, modo `Dark`, com a regra de nomes `color/primary` ↔ `--primary`. Também entraram todos os componentes com matriz de estados, os 18 ícones e o índice de componentes. A pessoa pediu tudo. Valores lidos do código e conferidos contra o bloco `.dark` (0 divergências).
+- 2026-12-12: lacunas da importação corrigidas no código e no guia, a pedido da pessoa. Os tamanhos do Button passam a declarar 44px (ícones quadrados de 44px via `.button-icon`). O Textarea agora usa a base `.input`. O toast de erro ganhou borda e título em `--error`. O Accordion ganhou padding horizontal de 16px no gatilho e no painel. No `.dark`, `card`, `popover`, `accent`, `destructive` e `ring` (com os foregrounds) viraram apelidos de `surface`, `secondary`, `error` e `focus`. O `theme-color` mudou para `#151515`.
+
+## Open questions
+
+- A especificação abaixo ("Design System: Echo") e os tokens do frontmatter descrevem o **tema claro**, que saiu do escopo. Reescrevê-los para o escuro ou apagar o claro de `src/styles.css`? Até decidir, vale o código.
+- Os neutros escuros atuais são cinzas neutros (`#151515`, `#222222`, `#454545`). Esquentá-los levemente para servir ao "acolhedor"? (sugestão, não decidido)
+- A especificação abaixo diz que Quadro, Horas e Faturas estão indisponíveis; hoje já há quadro, exclusão de tarefas e PDF de fatura. Atualizar o texto.
+- Do Linear, o que evitar? Sugestões: densidade pensada para equipes e menus por toda parte.
+- Atalhos de teclado (iniciar e parar o cronômetro, criar tarefa) não foram escolhidos. Ficam fora? (assumido: fora por enquanto)
+- Tokens de tipografia, espaçamento e movimento: o código não tem. Criar uma escala e migrar o CSS? (fora do ajuste de 2026-12-12)
+- O Select inválido segue desenhado como "proposto": herda de `.input[aria-invalid]`, mas nenhuma tela mostra esse estado hoje.
+
 # Design System: Echo
 
 ## Overview
