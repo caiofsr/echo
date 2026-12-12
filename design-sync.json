@@ -1,7 +1,7 @@
 {
-  "source": "src/styles.css (.dark block) + src/components/ui",
+  "source": "src/styles.css (.dark colours, :root type and spacing) + src/components/ui",
   "tool": "figcraft: file '/Users/caio/Documents/ArtCraft MCP/FigCraft/Echo.figcraft', page 'Guide', variable collection 'echo' (mode 'Dark')",
-  "naming": "CSS custom property name without the leading '--', grouped by kind: --primary <-> color/primary, --radius-lg <-> radius/lg (--radius <-> radius/radius). Each variable's description holds its exact CSS name.",
+  "naming": "CSS custom property name without the leading '--', grouped by kind: --primary <-> color/primary, --radius-lg <-> radius/lg (--radius <-> radius/radius), --font-size-body <-> font-size/body, --weight-medium <-> weight/medium, --line-height-normal <-> line-height/normal, --letter-spacing-title <-> letter-spacing/title (FigCraft in %), --space-md <-> space/md, --font-family-sans <-> font-family/sans. FigCraft numbers are px at 16px/rem. Each variable's description holds its exact CSS name.",
   "scope": "dark theme only; the light :root values are out of scope",
   "synced": "2026-12-12",
   "tokens": {
@@ -36,11 +36,45 @@
     "--radius-sm": "4px",
     "--radius-md": "6px",
     "--radius-lg": "8px",
-    "--radius-xl": "12px"
-  },
-  "notRegistered": {
-    "typography": "no tokens in code; shown on the guide as text (system-ui -> SF Pro; ui-monospace -> Menlo, substituted because SF Mono is not installed)",
-    "spacing": "no tokens in code; DESIGN.md values shown on the guide as text"
+    "--radius-xl": "12px",
+    "--font-family-sans": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "--font-family-mono": "ui-monospace, monospace",
+    "--font-size-caption": "0.8rem",
+    "--font-size-small": "0.875rem",
+    "--font-size-label": "0.9rem",
+    "--font-size-body": "1rem",
+    "--font-size-subheading": "1.125rem",
+    "--font-size-heading": "1.25rem",
+    "--font-size-timer": "1.5rem",
+    "--font-size-title": "1.8rem",
+    "--font-size-headline": "clamp(1.8rem, 4vw, 2.35rem)",
+    "--weight-regular": "400",
+    "--weight-medium": "550",
+    "--weight-semibold": "600",
+    "--weight-bold": "650",
+    "--weight-brand": "750",
+    "--line-height-none": "1",
+    "--line-height-tight": "1.15",
+    "--line-height-normal": "1.5",
+    "--line-height-relaxed": "1.6",
+    "--letter-spacing-brand": "-0.04em",
+    "--letter-spacing-title": "-0.03em",
+    "--letter-spacing-snug": "-0.02em",
+    "--space-2xs": "0.25rem",
+    "--space-xs": "0.375rem",
+    "--space-sm": "0.5rem",
+    "--space-md": "0.75rem",
+    "--space-lg": "1rem",
+    "--space-xl": "1.25rem",
+    "--space-2xl": "1.5rem",
+    "--space-3xl": "2rem",
+    "--space-4xl": "2.5rem",
+    "--space-5xl": "3rem",
+    "--space-6xl": "4rem",
+    "--space-compact": "var(--space-sm)",
+    "--space-regular": "var(--space-lg)",
+    "--space-section": "var(--space-2xl)",
+    "--space-spacious": "var(--space-3xl)"
   },
   "components": {
     "Button": "drawn",
@@ -56,5 +90,9 @@
     "Icons (public/icons, 18)": "drawn",
     "TimerActionIcon": "in code only",
     "ClientsIconArtwork": "in code only"
+  },
+  "notes": {
+    "fonts": "system-ui -> SF Pro and ui-monospace -> Menlo in FigCraft (SF Mono not installed)",
+    "headline": "--font-size-headline is fluid; FigCraft holds its max (37.6px)"
   }
 }

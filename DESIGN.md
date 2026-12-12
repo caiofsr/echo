@@ -131,6 +131,7 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - 2026-12-12: brief aprovado pela pessoa.
 - 2026-12-12: sistema de design importado para o FigCraft (`/Users/caio/Documents/ArtCraft MCP/FigCraft/Echo.figcraft`, página "Guide"). Entraram 32 variáveis do tema escuro (27 cores e 5 raios), na coleção `echo`, modo `Dark`, com a regra de nomes `color/primary` ↔ `--primary`. Também entraram todos os componentes com matriz de estados, os 18 ícones e o índice de componentes. A pessoa pediu tudo. Valores lidos do código e conferidos contra o bloco `.dark` (0 divergências).
 - 2026-12-12: lacunas da importação corrigidas no código e no guia, a pedido da pessoa. Os tamanhos do Button passam a declarar 44px (ícones quadrados de 44px via `.button-icon`). O Textarea agora usa a base `.input`. O toast de erro ganhou borda e título em `--error`. O Accordion ganhou padding horizontal de 16px no gatilho e no painel. No `.dark`, `card`, `popover`, `accent`, `destructive` e `ring` (com os foregrounds) viraram apelidos de `surface`, `secondary`, `error` e `focus`. O `theme-color` mudou para `#151515`.
+- 2026-12-12: escalas de tipografia e espaçamento criadas no `:root` de `src/styles.css` e aplicadas a todo o CSS do app. Tipografia: tamanhos `caption`, `small`, `label`, `body`, `subheading`, `heading`, `timer`, `title` e `headline`; pesos de 400 a 750; alturas de linha; espaçamento entre letras; famílias. Espaçamento: de `--space-2xs` (4px) a `--space-6xl` (64px), mais os apelidos `compact`, `regular`, `section` e `spacious`. Os nomes evitam os namespaces do Tailwind (`--weight-*` em vez de `--font-weight-*`). Espelhadas no FigCraft como variáveis. Os botões e os itens do menu usam padding vertical de 8px e ficam na altura mínima de 44px.
 
 ## Open questions
 
@@ -139,7 +140,8 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - A especificação abaixo diz que Quadro, Horas e Faturas estão indisponíveis; hoje já há quadro, exclusão de tarefas e PDF de fatura. Atualizar o texto.
 - Do Linear, o que evitar? Sugestões: densidade pensada para equipes e menus por toda parte.
 - Atalhos de teclado (iniciar e parar o cronômetro, criar tarefa) não foram escolhidos. Ficam fora? (assumido: fora por enquanto)
-- Tokens de tipografia, espaçamento e movimento: o código não tem. Criar uma escala e migrar o CSS? (fora do ajuste de 2026-12-12)
+- Tokens de movimento (durações e curvas): o código ainda não tem.
+- Dois paddings de 0.1rem (pílula de etiqueta e estado vazio da coluna) ficaram fora da escala por serem ajustes ópticos. Arredondar para `--space-2xs`?
 - O Select inválido segue desenhado como "proposto": herda de `.input[aria-invalid]`, mas nenhuma tela mostra esse estado hoje.
 
 # Design System: Echo
