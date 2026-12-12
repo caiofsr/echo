@@ -18,6 +18,7 @@ import {
   AccordionTrigger,
 } from "../ui/accordion";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -238,11 +239,9 @@ export function HoursPage() {
       </div>
       <section className="timesheet-export" aria-label="Exportar timesheet">
         <label className="timesheet-task-option">
-          <Input
-            type="checkbox"
-            className="timesheet-task-checkbox"
+          <Checkbox
             checked={includeTask}
-            onChange={(event) => setIncludeTask(event.target.checked)}
+            onCheckedChange={(checked) => setIncludeTask(checked)}
           />
           Incluir Tarefa
         </label>

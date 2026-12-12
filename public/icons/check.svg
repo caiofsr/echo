@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="check-title">
+  <title id="check-title">Marca de seleção</title>
+  <defs>
+    <linearGradient id="check-face" x1="22" y1="40" x2="104" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4faf2"/>
+      <stop offset="0.55" stop-color="#cfe2cc"/>
+      <stop offset="1" stop-color="#93b493"/>
+    </linearGradient>
+  </defs>
+  <g id="check-body" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 66 L52 94 L104 38" stroke="#1f3a25" stroke-width="24" transform="translate(0 6)"/>
+    <path d="M24 66 L52 94 L104 38" stroke="url(#check-face)" stroke-width="20"/>
+    <path d="M27 63 L52 88 L101 35" stroke="#ffffff" stroke-width="3" opacity="0.7"/>
+  </g>
+</svg>
