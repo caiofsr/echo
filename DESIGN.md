@@ -130,23 +130,17 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - 2026-12-12: referências escolhidas pela pessoa a partir de três sugestões (Things 3, Stripe e Linear), porque ela não tinha referências próprias.
 - 2026-12-12: brief aprovado pela pessoa.
 - 2026-12-12: sistema de design importado para o FigCraft (`/Users/caio/Documents/ArtCraft MCP/FigCraft/Echo.figcraft`, página "Guide"). Entraram 32 variáveis do tema escuro (27 cores e 5 raios), na coleção `echo`, modo `Dark`, com a regra de nomes `color/primary` ↔ `--primary`. Também entraram todos os componentes com matriz de estados, os 18 ícones e o índice de componentes. A pessoa pediu tudo. Valores lidos do código e conferidos contra o bloco `.dark` (0 divergências).
+- 2026-12-12: lacunas da importação corrigidas no código e no guia, a pedido da pessoa. Os tamanhos do Button passam a declarar 44px (ícones quadrados de 44px via `.button-icon`). O Textarea agora usa a base `.input`. O toast de erro ganhou borda e título em `--error`. O Accordion ganhou padding horizontal de 16px no gatilho e no painel. No `.dark`, `card`, `popover`, `accent`, `destructive` e `ring` (com os foregrounds) viraram apelidos de `surface`, `secondary`, `error` e `focus`. O `theme-color` mudou para `#151515`.
 
 ## Open questions
 
 - A especificação abaixo ("Design System: Echo") e os tokens do frontmatter descrevem o **tema claro**, que saiu do escopo. Reescrevê-los para o escuro ou apagar o claro de `src/styles.css`? Até decidir, vale o código.
 - Os neutros escuros atuais são cinzas neutros (`#151515`, `#222222`, `#454545`). Esquentá-los levemente para servir ao "acolhedor"? (sugestão, não decidido)
-- A meta `theme-color` usa `#365b3e`, o verde do tema claro. Trocar pelo fundo escuro?
 - A especificação abaixo diz que Quadro, Horas e Faturas estão indisponíveis; hoje já há quadro, exclusão de tarefas e PDF de fatura. Atualizar o texto.
 - Do Linear, o que evitar? Sugestões: densidade pensada para equipes e menus por toda parte.
 - Atalhos de teclado (iniciar e parar o cronômetro, criar tarefa) não foram escolhidos. Ficam fora? (assumido: fora por enquanto)
-- Lacunas encontradas na importação (o código não muda até alguém decidir):
-  - Button: o cva define alturas de 24 a 36px, mas `.button` (`src/styles.css:137`) força 44px em todos os tamanhos. Os tamanhos xs, sm e lg ficam iguais na prática.
-  - Textarea não usa a classe `.input`. Sai com fundo translúcido, texto de 14px e altura de 64px, diferente do Input (`--surface`, 16px, 48px). Alinhar os dois?
-  - Toasts de sucesso e de erro são iguais (os ícones por tipo foram desligados). Diferenciar o erro?
-  - O gatilho do Accordion não tem padding horizontal, e o anel de foco encosta no texto.
-  - Os pares `secondary`/`accent`, `card`/`surface`, `ring`/`focus` e `destructive`/`error` têm os mesmos valores. Fundir os nomes?
-  - Não há tokens de tipografia, espaçamento nem movimento; no guia, eles aparecem como texto, "não registrado".
-  - O Select inválido foi desenhado como "proposto": ele herda do `.input[aria-invalid]`, mas nenhuma tela mostra esse estado hoje.
+- Tokens de tipografia, espaçamento e movimento: o código não tem. Criar uma escala e migrar o CSS? (fora do ajuste de 2026-12-12)
+- O Select inválido segue desenhado como "proposto": herda de `.input[aria-invalid]`, mas nenhuma tela mostra esse estado hoje.
 
 # Design System: Echo
 
