@@ -22,10 +22,18 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-raised: var(--raised);
+  --color-subtle: var(--subtle);
+  --color-warning: var(--warning);
+  --color-running: var(--running);
+  --color-running-border: var(--running-border);
+  --color-divider: var(--divider);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
 }
 :root {
   font-family: var(--font-family-sans);
@@ -64,33 +72,41 @@
 }
 .dark {
   color-scheme: dark;
-  --background: #151515;
-  --foreground: #ededeb;
+  --background: #121211;
+  --foreground: #f1eee8;
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--surface);
   --popover-foreground: var(--foreground);
   --primary: #a9d5a6;
-  --primary-foreground: #17301d;
-  --secondary: #303630;
+  --primary-foreground: #132a18;
+  --secondary: #2a2f29;
   --secondary-foreground: #d0e9cc;
-  --muted: #303030;
-  --muted-foreground: #bdbfba;
+  --muted: #242321;
+  --muted-foreground: #a9a59d;
   --accent: var(--secondary);
   --accent-foreground: var(--secondary-foreground);
   --destructive: var(--error);
-  --border: #454545;
-  --input: #858985;
+  --border: #3a3835;
+  --input: #6c6862;
   --ring: var(--focus);
-  --surface: #222222;
+  --radius: 0.625rem;
+  --surface: #1c1b1a;
   --focus: #a9d5a6;
-  --error: #ffaaa4;
+  --error: #ff9f97;
   --primary-hover: #c1e4bc;
   --brand-accent: #a9d5a6;
-  --nav-hover: #303030;
-  --empty-background: #222222;
-  --selection-background: #43654b;
+  --nav-hover: var(--raised);
+  --empty-background: var(--surface);
+  --selection-background: #3e5a44;
   --selection-foreground: #f2f8ef;
+  --sidebar: #161615;
+  --raised: #242321;
+  --subtle: #8a857d;
+  --warning: #f0c27a;
+  --running: #1e231e;
+  --running-border: #5e7f5f;
+  --divider: #2a2826;
 }
 :root {
   --font-family-sans:

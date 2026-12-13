@@ -99,10 +99,10 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 
 ## Brand
 
-- Sistema de design no código: shadcn/ui `base-nova` (`components.json`), 10 componentes em `src/components/ui`, 77 variáveis CSS em `src/styles.css`. Fonte do sistema de design: `src/styles.css` e `src/components/ui`; o guia do FigCraft (`Echo.figcraft`, página "Guide") espelha essa fonte. Os valores sincronizados ficam em `design-sync.json`.
-- Tema: **só escuro**. Fundo `#151515`, superfícies `#222222`, texto `#ededeb`, verde primário `#a9d5a6` com texto `#17301d`, seleção `#43654b`, erro `#ffaaa4`.
+- Sistema de design no código: shadcn/ui `base-nova` (`components.json`), 10 componentes em `src/components/ui`, 85 variáveis CSS em `src/styles.css`. Fonte do sistema de design: `src/styles.css` e `src/components/ui`; o guia do FigCraft (`Echo.figcraft`, página "Guide") espelha essa fonte. Os valores sincronizados ficam em `design-sync.json`.
+- Tema: **só escuro**, com neutros quentes. Fundo `#121211`, barra lateral `#161615`, superfícies `#1c1b1a`, elevadas `#242321`, texto `#f1eee8`, verde primário `#a9d5a6` com texto `#132a18`, seleção `#3e5a44`, erro `#ff9f97`, aviso `#f0c27a`.
 - Tipografia: pilha do sistema, sem fonte de exibição. Dígitos de horas e valores em numerais tabulares; cronômetro em monoespaçada.
-- Formas: raio de 8px nos controles e 12px nos contêineres; superfícies planas, separadas por fundo e borda, sem sombras.
+- Formas: raio 10px nos controles (`--radius`), 14px nos cards (`radius-xl`) e 20px nos diálogos e folhas (`radius-2xl`); superfícies planas, separadas por fundo e borda. Proposta do redesign, ainda não no código: sombra só em elementos flutuantes (menus, diálogos, toasts, cronômetro flutuante do celular).
 - Ícones: autorais, em SVG editável, feitos com a skill `soft-icons` (18 em `public/icons`, encapsulados por `EchoIcon`).
 - Logo: marca textual "Echo" com ponto verde.
 
@@ -133,10 +133,21 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - 2026-12-12: lacunas da importação corrigidas no código e no guia, a pedido da pessoa. Os tamanhos do Button passam a declarar 44px (ícones quadrados de 44px via `.button-icon`). O Textarea agora usa a base `.input`. O toast de erro ganhou borda e título em `--error`. O Accordion ganhou padding horizontal de 16px no gatilho e no painel. No `.dark`, `card`, `popover`, `accent`, `destructive` e `ring` (com os foregrounds) viraram apelidos de `surface`, `secondary`, `error` e `focus`. O `theme-color` mudou para `#151515`.
 - 2026-12-12: escalas de tipografia e espaçamento criadas no `:root` de `src/styles.css` e aplicadas a todo o CSS do app. Tipografia: tamanhos `caption`, `small`, `label`, `body`, `subheading`, `heading`, `timer`, `title` e `headline`; pesos de 400 a 750; alturas de linha; espaçamento entre letras; famílias. Espaçamento: de `--space-2xs` (4px) a `--space-6xl` (64px), mais os apelidos `compact`, `regular`, `section` e `spacious`. Os nomes evitam os namespaces do Tailwind (`--weight-*` em vez de `--font-weight-*`). Espelhadas no FigCraft como variáveis. Os botões e os itens do menu usam padding vertical de 8px e ficam na altura mínima de 44px.
 
+- 2026-12-13: redesign completo das 8 áreas no FigCraft (página "Redesign · Telas", 22 pranchas; ícones em "Redesign · Ícones"; direção em "Redesign · Direção"). Direção "Calmo, quente e preciso": camadas escuras quentes (`#121211` fundo, `#161615` barra lateral, `#1C1B1A` superfície, `#242321` elevada), texto `#F1EEE8`/`#A9A59D`, sálvia `#A9D5A6` só para a ação principal e o tempo correndo. Porquê: o brief pede acolhedor e nítido, e os cinzas neutros liam como painel genérico.
+- 2026-12-13: números em SF Pro com algarismos tabulares, em vez de monoespaçada. Porquê: mantém o alinhamento sem trocar de família no meio da linha.
+- 2026-12-13: estrutura nova. Desktop: barra lateral com o cronômetro fixo embaixo. Celular: barra inferior (Quadro, Horas, Faturas, Clientes, Ajustes) e cronômetro flutuante acima dela. Porquê: o cronômetro é a ação mais frequente e precisa ficar a um toque em qualquer tela.
+- 2026-12-13: o Quadro mantém arrastar e soltar, com "Mover tarefa" (coluna e posição) como alternativa pelo teclado. No celular, um seletor de coluna no topo troca as colunas. Porquê: arrastar não é acessível sozinho.
+- 2026-12-13: ícones v2 com a skill soft-icons: 19 ícones, cada um em versão ilustrada (128) e simplificada (16–24px), validados e renderizados nos fundos do app. Materiais reais (papel, madeira, latão, argila, sálvia). Botões principais sálvia não levam ícone, porque o ícone sálvia some sobre o fundo sálvia.
+- 2026-12-13: sombra passa a existir só em elementos flutuantes (diálogos, menus, toasts, cronômetro flutuante). Proposto; a regra "sem sombras" continua valendo no código até o export.
+- 2026-12-13: tokens do redesign exportados do FigCraft para `src/styles.css` via craft-sync: neutros quentes no `.dark`, raio base 10px, e oito tokens novos (`sidebar`, `raised`, `subtle`, `warning`, `running`, `running-border`, `divider`, `radius-2xl`) com classes no `@theme`. Lint, typecheck, 91 testes e build passaram. Porquê: aplicar a direção aprovada ao sistema antes de implementar as telas.
+- 2026-12-13: um botão principal por tela. Em Clientes, com o painel de edição aberto, "Novo cliente" vira secundário e "Salvar" é o principal.
+
 ## Open questions
 
 - A especificação abaixo ("Design System: Echo") e os tokens do frontmatter descrevem o **tema claro**, que saiu do escopo. Reescrevê-los para o escuro ou apagar o claro de `src/styles.css`? Até decidir, vale o código.
-- Os neutros escuros atuais são cinzas neutros (`#151515`, `#222222`, `#454545`). Esquentá-los levemente para servir ao "acolhedor"? (sugestão, não decidido)
+- As pranchas do redesign usam os valores hex dos tokens, não as variáveis ligadas. Ligar às variáveis, agora que os tokens estão no código?
+- Os tokens novos ainda não são usados por nenhuma tela do código; entram na implementação do redesign. O tema claro (`:root`) não recebeu os tokens novos.
+- Estados marcados "proposto" nas pranchas (sem conexão, contagem muito longa, arquivadas vazio, arrastando, entre outros) ainda não existem no código.
 - A especificação abaixo diz que Quadro, Horas e Faturas estão indisponíveis; hoje já há quadro, exclusão de tarefas e PDF de fatura. Atualizar o texto.
 - Do Linear, o que evitar? Sugestões: densidade pensada para equipes e menus por toda parte.
 - Atalhos de teclado (iniciar e parar o cronômetro, criar tarefa) não foram escolhidos. Ficam fora? (assumido: fora por enquanto)
