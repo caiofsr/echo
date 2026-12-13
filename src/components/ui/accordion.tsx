@@ -38,7 +38,7 @@ function AccordionTrigger({
       >
         {children}
         <img
-          src="/icons/chevron-down.svg"
+          src="/icons/chevron-down-sm.svg"
           alt=""
           width={20}
           height={20}

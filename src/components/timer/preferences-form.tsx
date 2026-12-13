@@ -18,11 +18,20 @@ export function TimerPreferences() {
   return data ? (
     <PreferencesForm initial={data.preferences} />
   ) : (
-    <p role={isError ? "alert" : undefined}>
-      {isError
-        ? "Não foi possível carregar preferências. Confira sua conexão."
-        : "Carregando preferências…"}
-    </p>
+    <section className="settings-section card" aria-busy={!isError}>
+      <h2 className="section-title">Preferências de trabalho</h2>
+      {isError ? (
+        <p className="banner banner-error" role="alert">
+          Não foi possível carregar preferências. Confira sua conexão.
+        </p>
+      ) : (
+        <>
+          <p className="visually-hidden">Carregando preferências…</p>
+          <div className="skeleton" style={{ height: "3rem" }} />
+          <div className="skeleton" style={{ height: "3rem" }} />
+        </>
+      )}
+    </section>
   );
 }
 const formValues = (preferences: Preferences) => ({
@@ -59,12 +68,19 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
   const dirty = useSelector(form.store, (state) => state.isDirty);
   const draftRef = useUnsavedChanges(dirty);
   return (
-    <section className="settings-section">
-      <h2>Preferências de trabalho</h2>
-      <p>
-        Valor e moeda serão copiados para novos períodos livres. O histórico
-        mantém seus valores.
-      </p>
+    <section
+      className="settings-section card"
+      aria-labelledby="preferences-heading"
+    >
+      <div>
+        <h2 id="preferences-heading" className="section-title">
+          Preferências de trabalho
+        </h2>
+        <p className="section-description">
+          Valor e moeda serão copiados para novos períodos livres. O histórico
+          mantém seus valores.
+        </p>
+      </div>
       <form
         ref={draftRef}
         className="timer-preferences"
@@ -75,7 +91,7 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
       >
         <form.Field name="hourlyRate">
           {(field) => (
-            <label>
+            <label className="field">
               Valor de hora padrão
               <Input
                 value={field.state.value}
@@ -89,9 +105,10 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
         </form.Field>
         <form.Field name="currency">
           {(field) => (
-            <label>
+            <label className="field">
               Moeda padrão
               <select
+                className="input native-select"
                 value={field.state.value}
                 onChange={(e) =>
                   field.handleChange(e.target.value === "USD" ? "USD" : "BRL")
@@ -105,7 +122,7 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
         </form.Field>
         <form.Field name="timezone">
           {(field) => (
-            <label>
+            <label className="field">
               Fuso horário
               <Input
                 value={field.state.value}
@@ -117,12 +134,23 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
             </label>
           )}
         </form.Field>
-        <Button type="submit" disabled={mutation.isPending || !dirty}>
+        <Button
+          type="submit"
+          variant="outline"
+          className="button-block"
+          disabled={mutation.isPending || !dirty}
+        >
           Salvar preferências
         </Button>
-        {mutation.error && <p role="alert">{mutation.error.message}</p>}
+        {mutation.error && (
+          <p className="form-error" role="alert">
+            {mutation.error.message}
+          </p>
+        )}
         {mutation.isSuccess && !dirty && (
-          <p role="status">Preferências salvas.</p>
+          <p className="form-success" role="status">
+            Preferências salvas.
+          </p>
         )}
       </form>
     </section>

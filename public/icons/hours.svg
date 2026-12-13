@@ -1,88 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="hours-title">
-  <title id="hours-title">Ampulheta esculpida com areia verde e pilares volumétricos</title>
-  <defs>
-    <filter id="hours-shadow" x="14" y="98" width="100" height="28" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="3"/>
-    </filter>
-    <linearGradient id="hours-cap-top" x1="36" y1="16" x2="92" y2="28" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#e8f3e6"/>
-      <stop offset="0.45" stop-color="#badaba"/>
-      <stop offset="1" stop-color="#7ea683"/>
-    </linearGradient>
-    <linearGradient id="hours-cap-rim" x1="32" y1="24" x2="96" y2="34" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#557c59"/>
-      <stop offset="0.7" stop-color="#36583d"/>
-      <stop offset="1" stop-color="#223a27"/>
-    </linearGradient>
-    <linearGradient id="hours-base-top" x1="36" y1="96" x2="92" y2="106" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#9fc2a2"/>
-      <stop offset="0.5" stop-color="#739a76"/>
-      <stop offset="1" stop-color="#4d7251"/>
-    </linearGradient>
-    <linearGradient id="hours-base-rim" x1="32" y1="102" x2="96" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#446949"/>
-      <stop offset="0.7" stop-color="#2a472f"/>
-      <stop offset="1" stop-color="#1b3020"/>
-    </linearGradient>
-    <linearGradient id="hours-pillar-left" x1="34" y1="28" x2="42" y2="98" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#d4e8d3"/>
-      <stop offset="0.3" stop-color="#88ad8a"/>
-      <stop offset="1" stop-color="#426647"/>
-    </linearGradient>
-    <linearGradient id="hours-pillar-right" x1="86" y1="28" x2="94" y2="98" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#a8c8aa"/>
-      <stop offset="0.5" stop-color="#557a59"/>
-      <stop offset="1" stop-color="#2f4e34"/>
-    </linearGradient>
-    <linearGradient id="hours-glass" x1="42" y1="34" x2="86" y2="94" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffffff" stop-opacity="0.7"/>
-      <stop offset="0.3" stop-color="#d9eed8" stop-opacity="0.4"/>
-      <stop offset="0.7" stop-color="#a4cca3" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="#548256" stop-opacity="0.5"/>
-    </linearGradient>
-    <linearGradient id="hours-sand" x1="48" y1="68" x2="80" y2="96" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#608d65"/>
-      <stop offset="0.6" stop-color="#426b47"/>
-      <stop offset="1" stop-color="#28482d"/>
-    </linearGradient>
-  </defs>
-
-  <g id="hours-ground">
-    <ellipse cx="64" cy="110" rx="38" ry="7" fill="#1b2e1f" opacity="0.16" filter="url(#hours-shadow)"/>
-  </g>
-
-  <g id="hours-body">
-    <!-- Bottom Base Plate -->
-    <path d="M34 102 C34 97 47 94 64 94 C81 94 94 97 94 102 L94 106 C94 111 81 114 64 114 C47 114 34 111 34 106 Z" fill="url(#hours-base-rim)"/>
-    <ellipse cx="64" cy="102" rx="30" ry="8" fill="url(#hours-base-top)"/>
-
-    <!-- Glass Vessel Body -->
-    <path d="M44 32 C44 48 57 56 61 64 C57 72 44 80 44 96 C44 98 48 100 64 100 C80 100 84 98 84 96 C84 80 71 72 67 64 C71 56 84 48 84 32 C84 30 80 28 64 28 C48 28 44 30 44 32 Z" fill="url(#hours-glass)"/>
-
-    <!-- Sand inside bulbs -->
-    <!-- Top bulb draining sand -->
-    <path d="M48 36 C52 46 60 52 64 56 C68 52 76 46 80 36 C74 38 54 38 48 36 Z" fill="#69946e" opacity="0.85"/>
-    <!-- Trickling stream -->
-    <path d="M63 56 L65 56 L64.5 76 L63.5 76 Z" fill="#3d6342"/>
-    <!-- Bottom bulb accumulated sand mound -->
-    <path d="M47 96 C48 86 56 76 64 76 C72 76 80 86 81 96 C74 98 54 98 47 96 Z" fill="url(#hours-sand)"/>
-
-    <!-- Glass specular highlight curve -->
-    <path d="M47 36 C47 48 56 55 59 62 C57 55 49 48 49 36 Z" fill="#ffffff" opacity="0.6"/>
-    <path d="M47 92 C47 84 55 77 59 70 C57 76 49 83 49 92 Z" fill="#ffffff" opacity="0.5"/>
-
-    <!-- Pillars -->
-    <!-- Left Pillar -->
-    <rect x="35" y="26" width="6.5" height="78" rx="3.25" fill="url(#hours-pillar-left)"/>
-    <!-- Right Pillar -->
-    <rect x="86.5" y="26" width="6.5" height="78" rx="3.25" fill="url(#hours-pillar-right)"/>
-
-    <!-- Top Cap Plate -->
-    <path d="M34 24 C34 29 47 32 64 32 C81 32 94 29 94 24 L94 20 C94 15 81 12 64 12 C47 12 34 15 34 20 Z" fill="url(#hours-cap-rim)"/>
-    <ellipse cx="64" cy="20" rx="30" ry="8" fill="url(#hours-cap-top)"/>
-
-    <!-- Top decorative finial button -->
-    <ellipse cx="64" cy="18" rx="7" ry="2.5" fill="#badaba"/>
-    <circle cx="64" cy="16" r="3" fill="#e8f3e6"/>
-  </g>
+<title id="hours-title">Ampulheta de nogueira com areia âmbar</title>
+<defs>
+<filter id="hours-ground" x="0" y="0" width="128" height="128" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="hours-side1" x1="27.5" y1="21.5" x2="99.5" y2="108.1" gradientUnits="userSpaceOnUse"><stop stop-color="#5E3D25"/><stop offset="1" stop-color="#3A2516"/></linearGradient>
+<linearGradient id="hours-bevel2" x1="27.5" y1="21.5" x2="96.5" y2="104.5" gradientUnits="userSpaceOnUse"><stop stop-color="#D6A77A"/><stop offset="0.45" stop-color="#AF7E55"/><stop offset="1" stop-color="#734B2D"/></linearGradient>
+<radialGradient id="hours-face3" cx="48.2" cy="43.1" r="78.8" gradientUnits="userSpaceOnUse"><stop stop-color="#D6A77A"/><stop offset="0.38" stop-color="#AF7E55"/><stop offset="0.78" stop-color="#8A5D3A"/><stop offset="1" stop-color="#734B2D"/></radialGradient>
+<linearGradient id="hours-side5" x1="43.7" y1="26.0" x2="83.7" y2="104.2" gradientUnits="userSpaceOnUse"><stop stop-color="#9C9E95"/><stop offset="1" stop-color="#6E7069"/></linearGradient>
+<linearGradient id="hours-bevel6" x1="43.7" y1="26.0" x2="80.3" y2="100.0" gradientUnits="userSpaceOnUse"><stop stop-color="#FBFBF6"/><stop offset="0.45" stop-color="#E7E8E0"/><stop offset="1" stop-color="#B6B8AE"/></linearGradient>
+<radialGradient id="hours-face7" cx="54.7" cy="45.2" r="70.3" gradientUnits="userSpaceOnUse"><stop stop-color="#FBFBF6"/><stop offset="0.38" stop-color="#E7E8E0"/><stop offset="0.78" stop-color="#CBCDC3"/><stop offset="1" stop-color="#B6B8AE"/></radialGradient>
+<linearGradient id="hours-side9" x1="20.0" y1="14.0" x2="109.0" y2="34.0" gradientUnits="userSpaceOnUse"><stop stop-color="#5E3D25"/><stop offset="1" stop-color="#3A2516"/></linearGradient>
+<linearGradient id="hours-bevel10" x1="20.0" y1="14.0" x2="104.0" y2="28.0" gradientUnits="userSpaceOnUse"><stop stop-color="#D6A77A"/><stop offset="0.45" stop-color="#AF7E55"/><stop offset="1" stop-color="#734B2D"/></linearGradient>
+<radialGradient id="hours-face11" cx="45.2" cy="17.6" r="79.8" gradientUnits="userSpaceOnUse"><stop stop-color="#D6A77A"/><stop offset="0.38" stop-color="#AF7E55"/><stop offset="0.78" stop-color="#8A5D3A"/><stop offset="1" stop-color="#734B2D"/></radialGradient>
+<linearGradient id="hours-side13" x1="20.0" y1="98.0" x2="109.0" y2="118.0" gradientUnits="userSpaceOnUse"><stop stop-color="#5E3D25"/><stop offset="1" stop-color="#3A2516"/></linearGradient>
+<linearGradient id="hours-bevel14" x1="20.0" y1="98.0" x2="104.0" y2="112.0" gradientUnits="userSpaceOnUse"><stop stop-color="#D6A77A"/><stop offset="0.45" stop-color="#AF7E55"/><stop offset="1" stop-color="#734B2D"/></linearGradient>
+<radialGradient id="hours-face15" cx="45.2" cy="101.6" r="79.8" gradientUnits="userSpaceOnUse"><stop stop-color="#D6A77A"/><stop offset="0.38" stop-color="#AF7E55"/><stop offset="0.78" stop-color="#8A5D3A"/><stop offset="1" stop-color="#734B2D"/></radialGradient>
+</defs>
+<ellipse cx="64.0" cy="114.0" rx="34.0" ry="4.5" fill="#000" opacity="0.3" filter="url(#hours-ground)"/>
+<g id="hours-posts4"><path d="M27.5 26.0 L27.7 24.8 L28.1 23.8 L28.8 22.8 L29.8 22.1 L30.8 21.7 L32.0 21.5 L33.2 21.7 L34.2 22.1 L35.2 22.8 L38.2 26.4 L38.9 27.4 L39.3 28.4 L39.5 29.6 L39.5 103.6 L39.3 104.8 L38.9 105.8 L38.2 106.8 L37.2 107.5 L36.2 107.9 L35.0 108.1 L33.8 107.9 L32.8 107.5 L31.8 106.8 L28.8 103.2 L28.1 102.2 L27.7 101.2 L27.5 100.0Z" fill="url(#hours-side1)"/><path d="M87.5 26.0 L87.7 24.8 L88.1 23.8 L88.8 22.8 L89.8 22.1 L90.8 21.7 L92.0 21.5 L93.2 21.7 L94.2 22.1 L95.2 22.8 L98.2 26.4 L98.9 27.4 L99.3 28.4 L99.5 29.6 L99.5 103.6 L99.3 104.8 L98.9 105.8 L98.2 106.8 L97.2 107.5 L96.2 107.9 L95.0 108.1 L93.8 107.9 L92.8 107.5 L91.8 106.8 L88.8 103.2 L88.1 102.2 L87.7 101.2 L87.5 100.0Z" fill="url(#hours-side1)"/><path d="M36.5 100.0 L36.3 101.2 L35.9 102.2 L35.2 103.2 L34.2 103.9 L33.2 104.3 L32.0 104.5 L30.8 104.3 L29.8 103.9 L28.8 103.2 L28.1 102.2 L27.7 101.2 L27.5 100.0 L27.5 26.0 L27.7 24.8 L28.1 23.8 L28.8 22.8 L29.8 22.1 L30.8 21.7 L32.0 21.5 L33.2 21.7 L34.2 22.1 L35.2 22.8 L35.9 23.8 L36.3 24.8 L36.5 26.0Z" fill="url(#hours-bevel2)"/><path d="M96.5 100.0 L96.3 101.2 L95.9 102.2 L95.2 103.2 L94.2 103.9 L93.2 104.3 L92.0 104.5 L90.8 104.3 L89.8 103.9 L88.8 103.2 L88.1 102.2 L87.7 101.2 L87.5 100.0 L87.5 26.0 L87.7 24.8 L88.1 23.8 L88.8 22.8 L89.8 22.1 L90.8 21.7 L92.0 21.5 L93.2 21.7 L94.2 22.1 L95.2 22.8 L95.9 23.8 L96.3 24.8 L96.5 26.0Z" fill="url(#hours-bevel2)"/><path d="M34.7 100.0 L34.6 100.7 L34.3 101.3 L33.9 101.9 L33.4 102.3 L32.7 102.6 L32.0 102.7 L31.3 102.6 L30.6 102.3 L30.1 101.9 L29.7 101.3 L29.4 100.7 L29.3 100.0 L29.3 26.0 L29.4 25.3 L29.7 24.7 L30.1 24.1 L30.6 23.7 L31.3 23.4 L32.0 23.3 L32.7 23.4 L33.4 23.7 L33.9 24.1 L34.3 24.7 L34.6 25.3 L34.7 26.0Z" fill="url(#hours-face3)"/><path d="M94.7 100.0 L94.6 100.7 L94.3 101.3 L93.9 101.9 L93.3 102.3 L92.7 102.6 L92.0 102.7 L91.3 102.6 L90.7 102.3 L90.1 101.9 L89.7 101.3 L89.4 100.7 L89.3 100.0 L89.3 26.0 L89.4 25.3 L89.7 24.7 L90.1 24.1 L90.7 23.7 L91.3 23.4 L92.0 23.3 L92.7 23.4 L93.3 23.7 L93.9 24.1 L94.3 24.7 L94.6 25.3 L94.7 26.0Z" fill="url(#hours-face3)"/></g>
+<g id="hours-glass8"><path d="M43.7 35.3 L43.7 32.5 L44.7 29.9 L46.5 27.8 L48.9 26.5 L51.6 26.0 L72.4 26.0 L75.1 26.5 L77.5 27.8 L79.3 29.9 L82.7 34.1 L83.7 36.7 L83.7 39.5 L82.8 42.1 L70.3 64.7 L70.0 65.1 L69.6 65.5 L69.2 65.8 L68.7 66.0 L68.2 66.2 L67.6 66.2 L63.2 66.2 L62.6 66.2 L62.1 66.0 L61.6 65.8 L61.2 65.5 L60.8 65.1 L57.4 60.9 L57.1 60.5 L44.6 37.9Z" fill="url(#hours-side5)"/><path d="M43.7 90.7 L44.6 88.1 L57.1 65.5 L57.4 65.1 L57.8 64.7 L58.2 64.4 L58.7 64.2 L59.2 64.0 L59.8 64.0 L64.2 64.0 L64.8 64.0 L65.3 64.2 L65.8 64.4 L66.2 64.7 L66.6 65.1 L70.0 69.3 L70.3 69.7 L82.8 92.3 L83.7 94.9 L83.7 97.7 L82.7 100.3 L80.9 102.4 L78.5 103.7 L75.8 104.2 L55.0 104.2 L52.3 103.7 L49.9 102.4 L48.1 100.3 L44.7 96.1 L43.7 93.5Z" fill="url(#hours-side5)"/><path d="M44.6 37.9 L43.7 35.3 L43.7 32.5 L44.7 29.9 L46.5 27.8 L48.9 26.5 L51.6 26.0 L72.4 26.0 L75.1 26.5 L77.5 27.8 L79.3 29.9 L80.3 32.5 L80.3 35.3 L79.4 37.9 L66.9 60.5 L66.6 60.9 L66.2 61.3 L65.8 61.6 L65.3 61.8 L64.8 62.0 L64.2 62.0 L59.8 62.0 L59.2 62.0 L58.7 61.8 L58.2 61.6 L57.8 61.3 L57.4 60.9 L57.1 60.5Z" fill="url(#hours-bevel6)"/><path d="M57.1 65.5 L57.4 65.1 L57.8 64.7 L58.2 64.4 L58.7 64.2 L59.2 64.0 L59.8 64.0 L64.2 64.0 L64.8 64.0 L65.3 64.2 L65.8 64.4 L66.2 64.7 L66.6 65.1 L66.9 65.5 L79.4 88.1 L80.3 90.7 L80.3 93.5 L79.3 96.1 L77.5 98.2 L75.1 99.5 L72.4 100.0 L51.6 100.0 L48.9 99.5 L46.5 98.2 L44.7 96.1 L43.7 93.5 L43.7 90.7 L44.6 88.1Z" fill="url(#hours-bevel6)"/><path d="M46.7 36.7 L46.1 34.9 L46.1 33.0 L46.8 31.2 L48.0 29.7 L49.7 28.7 L51.6 28.4 L72.4 28.4 L74.3 28.7 L76.0 29.7 L77.2 31.2 L77.9 33.0 L77.9 34.9 L77.3 36.7 L64.8 59.3 L64.7 59.4 L64.6 59.5 L64.5 59.5 L64.4 59.6 L64.3 59.6 L64.2 59.6 L59.8 59.6 L59.7 59.6 L59.6 59.6 L59.5 59.5 L59.4 59.5 L59.3 59.4 L59.2 59.3Z" fill="url(#hours-face7)"/><path d="M59.2 66.7 L59.3 66.6 L59.4 66.5 L59.5 66.5 L59.6 66.4 L59.7 66.4 L59.8 66.4 L64.2 66.4 L64.3 66.4 L64.4 66.4 L64.5 66.5 L64.6 66.5 L64.7 66.6 L64.8 66.7 L77.3 89.3 L77.9 91.1 L77.9 93.0 L77.2 94.8 L76.0 96.3 L74.3 97.3 L72.4 97.6 L51.6 97.6 L49.7 97.3 L48.0 96.3 L46.8 94.8 L46.1 93.0 L46.1 91.1 L46.7 89.3Z" fill="url(#hours-face7)"/></g>
+<path d="M52.1 50.2 L51.6 48.9 L51.5 47.5 L51.9 46.1 L52.8 45.0 L54.1 44.3 L55.5 44.0 L68.5 44.0 L69.9 44.3 L71.2 45.0 L72.1 46.1 L72.5 47.5 L72.4 48.9 L71.9 50.2 L66.6 58.1 L66.4 58.4 L66.1 58.6 L65.9 58.8 L65.6 58.9 L65.3 59.0 L64.9 59.0 L59.1 59.0 L58.7 59.0 L58.4 58.9 L58.1 58.8 L57.9 58.6 L57.6 58.4 L57.4 58.1Z" fill="#E6B565"/>
+<path d="M58.9 75.9 L59.8 75.1 L60.8 74.6 L62.0 74.4 L63.2 74.6 L64.2 75.1 L65.1 75.9 L75.5 88.9 L76.4 90.5 L76.6 92.4 L76.1 94.2 L75.0 95.7 L73.4 96.7 L71.6 97.0 L52.4 97.0 L50.6 96.7 L49.0 95.7 L47.9 94.2 L47.4 92.4 L47.6 90.5 L48.5 88.9Z" fill="#E6B565"/>
+<path d="M62.0 58.0 L62.3 58.0 L62.6 58.2 L62.8 58.4 L63.0 58.6 L63.2 58.9 L63.2 59.2 L63.2 78.8 L63.2 79.1 L63.0 79.4 L62.8 79.6 L62.6 79.8 L62.3 80.0 L62.0 80.0 L62.0 80.0 L61.7 80.0 L61.4 79.8 L61.2 79.6 L61.0 79.4 L60.8 79.1 L60.8 78.8 L60.8 59.2 L60.8 58.9 L61.0 58.6 L61.2 58.4 L61.4 58.2 L61.7 58.0 L62.0 58.0Z" fill="#E6B565"/>
+<path d="M58.9 75.9 L59.8 75.1 L60.8 74.6 L62.0 74.4 L63.2 74.6 L64.2 75.1 L65.1 75.9 L75.5 88.9 L76.4 90.5 L76.6 92.4 L76.1 94.2 L75.0 95.7 L73.4 96.7 L71.6 97.0 L52.4 97.0 L50.6 96.7 L49.0 95.7 L47.9 94.2 L47.4 92.4 L47.6 90.5 L48.5 88.9Z" fill="#C9934A" opacity="0.35"/>
+<g id="hours-cap-top12"><path d="M20.0 20.0 L20.2 18.4 L20.8 17.0 L21.8 15.8 L23.0 14.8 L24.4 14.2 L26.0 14.0 L98.0 14.0 L99.6 14.2 L101.0 14.8 L102.2 15.8 L107.2 21.8 L108.2 23.0 L108.8 24.4 L109.0 26.0 L109.0 28.0 L108.8 29.6 L108.2 31.0 L107.2 32.2 L106.0 33.2 L104.6 33.8 L103.0 34.0 L31.0 34.0 L29.4 33.8 L28.0 33.2 L26.8 32.2 L21.8 26.2 L20.8 25.0 L20.2 23.6 L20.0 22.0Z" fill="url(#hours-side9)"/><path d="M98.0 14.0 L99.6 14.2 L101.0 14.8 L102.2 15.8 L103.2 17.0 L103.8 18.4 L104.0 20.0 L104.0 22.0 L103.8 23.6 L103.2 25.0 L102.2 26.2 L101.0 27.2 L99.6 27.8 L98.0 28.0 L26.0 28.0 L24.4 27.8 L23.0 27.2 L21.8 26.2 L20.8 25.0 L20.2 23.6 L20.0 22.0 L20.0 20.0 L20.2 18.4 L20.8 17.0 L21.8 15.8 L23.0 14.8 L24.4 14.2 L26.0 14.0Z" fill="url(#hours-bevel10)"/><path d="M98.0 17.4 L98.7 17.5 L99.3 17.7 L99.8 18.2 L100.3 18.7 L100.5 19.3 L100.6 20.0 L100.6 22.0 L100.5 22.7 L100.3 23.3 L99.8 23.8 L99.3 24.3 L98.7 24.5 L98.0 24.6 L26.0 24.6 L25.3 24.5 L24.7 24.3 L24.2 23.8 L23.7 23.3 L23.5 22.7 L23.4 22.0 L23.4 20.0 L23.5 19.3 L23.7 18.7 L24.2 18.2 L24.7 17.7 L25.3 17.5 L26.0 17.4Z" fill="url(#hours-face11)"/></g>
+<g id="hours-cap-bottom16"><path d="M20.0 104.0 L20.2 102.4 L20.8 101.0 L21.8 99.8 L23.0 98.8 L24.4 98.2 L26.0 98.0 L98.0 98.0 L99.6 98.2 L101.0 98.8 L102.2 99.8 L107.2 105.8 L108.2 107.0 L108.8 108.4 L109.0 110.0 L109.0 112.0 L108.8 113.6 L108.2 115.0 L107.2 116.2 L106.0 117.2 L104.6 117.8 L103.0 118.0 L31.0 118.0 L29.4 117.8 L28.0 117.2 L26.8 116.2 L21.8 110.2 L20.8 109.0 L20.2 107.6 L20.0 106.0Z" fill="url(#hours-side13)"/><path d="M98.0 98.0 L99.6 98.2 L101.0 98.8 L102.2 99.8 L103.2 101.0 L103.8 102.4 L104.0 104.0 L104.0 106.0 L103.8 107.6 L103.2 109.0 L102.2 110.2 L101.0 111.2 L99.6 111.8 L98.0 112.0 L26.0 112.0 L24.4 111.8 L23.0 111.2 L21.8 110.2 L20.8 109.0 L20.2 107.6 L20.0 106.0 L20.0 104.0 L20.2 102.4 L20.8 101.0 L21.8 99.8 L23.0 98.8 L24.4 98.2 L26.0 98.0Z" fill="url(#hours-bevel14)"/><path d="M98.0 101.4 L98.7 101.5 L99.3 101.7 L99.8 102.2 L100.3 102.7 L100.5 103.3 L100.6 104.0 L100.6 106.0 L100.5 106.7 L100.3 107.3 L99.8 107.8 L99.3 108.3 L98.7 108.5 L98.0 108.6 L26.0 108.6 L25.3 108.5 L24.7 108.3 L24.2 107.8 L23.7 107.3 L23.5 106.7 L23.4 106.0 L23.4 104.0 L23.5 103.3 L23.7 102.7 L24.2 102.2 L24.7 101.7 L25.3 101.5 L26.0 101.4Z" fill="url(#hours-face15)"/></g>
 </svg>

@@ -138,16 +138,23 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - 2026-12-13: estrutura nova. Desktop: barra lateral com o cronômetro fixo embaixo. Celular: barra inferior (Quadro, Horas, Faturas, Clientes, Ajustes) e cronômetro flutuante acima dela. Porquê: o cronômetro é a ação mais frequente e precisa ficar a um toque em qualquer tela.
 - 2026-12-13: o Quadro mantém arrastar e soltar, com "Mover tarefa" (coluna e posição) como alternativa pelo teclado. No celular, um seletor de coluna no topo troca as colunas. Porquê: arrastar não é acessível sozinho.
 - 2026-12-13: ícones v2 com a skill soft-icons: 19 ícones, cada um em versão ilustrada (128) e simplificada (16–24px), validados e renderizados nos fundos do app. Materiais reais (papel, madeira, latão, argila, sálvia). Botões principais sálvia não levam ícone, porque o ícone sálvia some sobre o fundo sálvia.
-- 2026-12-13: sombra passa a existir só em elementos flutuantes (diálogos, menus, toasts, cronômetro flutuante). Proposto; a regra "sem sombras" continua valendo no código até o export.
+- 2026-12-13: sombra passa a existir só em elementos flutuantes (diálogos, menus, toasts, cronômetro flutuante), em duas forças: `--shadow-floating` e `--shadow-overlay`. Aprovado pela pessoa e já no código.
 - 2026-12-13: tokens do redesign exportados do FigCraft para `src/styles.css` via craft-sync: neutros quentes no `.dark`, raio base 10px, e oito tokens novos (`sidebar`, `raised`, `subtle`, `warning`, `running`, `running-border`, `divider`, `radius-2xl`) com classes no `@theme`. Lint, typecheck, 91 testes e build passaram. Porquê: aplicar a direção aprovada ao sistema antes de implementar as telas.
+- 2026-12-13: telas do redesign implementadas no código, com os estados novos. A pessoa escolheu "visual + estados novos", trocar todos os ícones pelos v2 e as sombras já agora. Entraram: barra lateral e barra inferior com o cronômetro; Entrar com ilustração, contagem regressiva no limite de tentativas e aviso sem conexão; aviso "Sem conexão" no app inteiro; contagem acima de 24 h; Quadro com cartões novos, arrastando, erro ao mover no próprio cartão e arquivadas vazio; Horas agrupadas por dia com resumo do período; Faturas em formulário e prévia lado a lado; Clientes e Configurações em cartões. CSS novo em `src/styles/` (um arquivo por área), regras antigas removidas.
+- 2026-12-13: no celular, a barra de cima mantém a marca e um botão "Sair", diferente das pranchas (que não mostram sair no celular). Porquê: sem ele não há como sair pelo celular.
+- 2026-12-13: Clientes e Configurações ficam com as seções empilhadas no celular, sem as abas segmentadas das pranchas 6.2 e 7.2. Porquê: os testes e o fluxo atual esperam as duas seções visíveis; as abas ficam como pergunta aberta.
+- 2026-12-13: as linhas da prévia de fatura continuam por projeto, não por registro com caixa de seleção como na prancha 5.1. Porquê: mudar isso é regra de negócio, não visual.
+- 2026-12-13: dez tokens derivados entraram só no código (`card-border`, `skeleton`, `scrim`, `error-*`, `warning-*`, `shadow-*`), calculados com `color-mix` a partir dos existentes, para não espalhar hex soltos. Registrados em `design-sync.json` › notes, fora dos tokens acordados até virarem variáveis no FigCraft.
+- 2026-12-13: o tamanho pequeno do botão só reduz texto e preenchimento; a altura continua 44px, inclusive nos botões só de ícone. Porquê: alvo de toque mínimo, cobrado pelos testes de Configurações.
 - 2026-12-13: um botão principal por tela. Em Clientes, com o painel de edição aberto, "Novo cliente" vira secundário e "Salvar" é o principal.
 
 ## Open questions
 
 - A especificação abaixo ("Design System: Echo") e os tokens do frontmatter descrevem o **tema claro**, que saiu do escopo. Reescrevê-los para o escuro ou apagar o claro de `src/styles.css`? Até decidir, vale o código.
 - As pranchas do redesign usam os valores hex dos tokens, não as variáveis ligadas. Ligar às variáveis, agora que os tokens estão no código?
-- Os tokens novos ainda não são usados por nenhuma tela do código; entram na implementação do redesign. O tema claro (`:root`) não recebeu os tokens novos.
-- Estados marcados "proposto" nas pranchas (sem conexão, contagem muito longa, arquivadas vazio, arrastando, entre outros) ainda não existem no código.
+- O tema claro (`:root`) não recebeu os tokens novos.
+- Abas segmentadas no celular em Clientes (Clientes/Projetos) e Configurações (Empresa/Pagamento/Trabalho), como nas pranchas 6.2 e 7.2: implementar e ajustar os testes?
+- Os dez tokens só do código (`card-border`, `error-*`, `warning-*`, `shadow-*` e outros) devem virar variáveis no FigCraft?
 - A especificação abaixo diz que Quadro, Horas e Faturas estão indisponíveis; hoje já há quadro, exclusão de tarefas e PDF de fatura. Atualizar o texto.
 - Do Linear, o que evitar? Sugestões: densidade pensada para equipes e menus por toda parte.
 - Atalhos de teclado (iniciar e parar o cronômetro, criar tarefa) não foram escolhidos. Ficam fora? (assumido: fora por enquanto)
@@ -197,17 +204,17 @@ A marca textual tem tamanho de 1.8rem, peso 750, entrelinha 1 e espaçamento de 
 
 ## Layout
 
-O aplicativo usa cabeçalho horizontal com marca, quatro destinos e ações de sessão. O conteúdo tem largura máxima de 1440px, margem automática e preenchimento de 2rem 2.5rem 4rem. O painel do cronômetro precede o conteúdo da rota.
+No desktop, uma barra lateral de 14.5rem fica fixa à esquerda, com a marca, os quatro destinos, o cronômetro e, no pé, Configurações e Sair. O conteúdo usa preenchimento de 1.75rem 2rem, com 24px entre blocos; cada página abre com um cabeçalho (título de 1.8rem e ações à direita).
 
-Até 720px, o cabeçalho quebra linha. A navegação ocupa quatro colunas iguais na segunda linha, com ícone acima do texto. O conteúdo usa preenchimento de 1.25rem 1rem 3rem. A interface tem largura mínima de 320px. O ícone do painel do cronômetro fica oculto nesse intervalo e seus dígitos passam a 1.15rem.
+Até 767px, a barra lateral vira uma barra de cima (marca e Sair) e uma barra inferior fixa com cinco abas: Quadro, Horas, Faturas, Clientes e Ajustes. O cronômetro flutua logo acima da barra inferior; o conteúdo reserva 10rem embaixo para não ficar escondido.
 
-O acesso ocupa pelo menos a altura visível da janela. O formulário tem largura máxima de 25rem e margem automática. A página usa preenchimento lateral fluido entre 1.5rem e 5rem no desktop e 1.5rem no celular.
+Entrar divide a tela no desktop (ilustração à esquerda, cartão de acesso à direita) e empilha tudo no celular.
 
 ## Elevation & Depth
 
-Os componentes atuais não usam sombras. Bordas e diferenças de fundo separam as áreas. O estado vazio usa uma camada verde clara translúcida, enquanto campos e cronômetro usam branco.
+As áreas se separam por camadas de fundo quentes (`background`, `sidebar`, `surface`, `raised`) e bordas suaves (`card-border`). Sombra só em elementos que flutuam sobre o conteúdo: `--shadow-floating` para menus, toasts e o cronômetro flutuante do celular; `--shadow-overlay` para diálogos.
 
-**The Flat Surface Rule.** Preserve a separação por fundo e borda nos componentes atuais.
+**The Floating Shadow Rule.** Nada que fica no fluxo da página leva sombra.
 
 ## Shapes
 
@@ -227,15 +234,15 @@ Todos os controles interativos usam contorno de foco de 2px, afastado 4px. O lin
 
 ### Navigation
 
-Links superiores combinam ícones de 17px e texto de 0.9rem. A página selecionada usa peso 600. No celular, o texto passa a 0.78rem. Configurações usa ícone de 19px, nome acessível e o mesmo tratamento de seleção. Sair combina texto e ícone.
+Itens da barra lateral com 44px de altura, ícone de 22px e texto de 15px; o selecionado usa o fundo `secondary`, sem mudar o peso. No celular, as abas mostram ícone acima do texto; Configurações aparece como "Ajustes".
 
 ### Cards / Containers
 
-O painel do cronômetro usa borda verde clara, preenchimento de 1.1rem 1.4rem e alinhamento horizontal. O estado vazio centraliza ícone de 32px, título, descrição e indicação de disponibilidade. Sua altura mínima passa de 340px para 320px no celular.
+Cartões usam `surface`, borda `card-border`, raio de 14px e preenchimento de 20px. Diálogos usam `raised`, raio de 20px e `--shadow-overlay`; no celular viram folhas presas embaixo. O estado vazio é um só componente (`EmptyState`): ícone ilustrado de 72px, título, descrição e ações.
 
 ### Icons
 
-`public/icons` guarda os SVGs locais editáveis. `EchoIcon` encapsula a geometria em SVG nativo, sem IDs ou referências externas. As versões atuais são desenhos simplificados para tamanhos pequenos, com preenchimento verde claro e contornos verdes. Não representam materiais ou volume 3D. Ícones decorativos usam `aria-hidden`; o controle deve fornecer o nome acessível. No botão principal, o traço herda a cor do texto.
+`public/icons` guarda os 19 ícones v2 em SVG editável, cada um em versão ilustrada e em versão simplificada (`-sm`). `EchoIcon` escolhe a simplificada até 28px. Ícones decorativos usam texto alternativo vazio; o controle fornece o nome acessível. Botões principais sálvia não levam ícone.
 
 ### Motion
 
@@ -247,11 +254,10 @@ O indicador de carregamento gira em um segundo, linearmente. A preferência por 
 
 - **Do** reutilize os tokens e as variantes locais de botão e campo.
 - **Do** preserve foco visível, rótulos em português e nomes acessíveis em ações com ícones.
-- **Do** mantenha a navegação superior em quatro colunas no intervalo móvel implementado.
+- **Do** mantenha o cronômetro a um toque em qualquer tela: na barra lateral no desktop e flutuando no celular.
 - **Do** use as versões SVG simplificadas locais nos tamanhos pequenos.
 
 ### Don't:
 
-- **Don't** descreva os ícones pequenos atuais como ilustrações 3D.
-- **Don't** apresente os estados de indisponibilidade como fluxos concluídos.
-- **Don't** acrescente sombras aos componentes documentados como planos.
+- **Don't** use sombra em cartões e outros elementos que ficam no fluxo da página.
+- **Don't** escreva cores soltas nas telas; derive um token.

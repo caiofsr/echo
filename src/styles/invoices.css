@@ -1,0 +1,263 @@
+/* Faturas: form card on the left, preview and history on the right. */
+
+.invoices-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+.invoice-layout {
+  display: grid;
+  grid-template-columns: minmax(19rem, 22.5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2xl);
+}
+.invoice-form.card {
+  position: sticky;
+  top: var(--space-xl);
+  display: grid;
+  gap: var(--space-lg);
+}
+.invoice-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg) var(--space-md);
+}
+.invoice-form-grid > .field:nth-child(1),
+.invoice-form-grid > .field:nth-child(6),
+.invoice-form-grid > .field:nth-child(7),
+.invoice-form-grid > .field:nth-child(8) {
+  grid-column: 1 / -1;
+}
+.invoice-payment-preview {
+  padding: var(--space-md);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: var(--line-height-normal);
+  white-space: pre-wrap;
+}
+.invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+.invoice-form .invoice-actions .button {
+  width: 100%;
+}
+.invoice-main {
+  display: grid;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+.invoice-placeholder.card {
+  padding-block: var(--space-3xl);
+}
+
+/* Preview */
+.invoice-preview.card {
+  display: grid;
+  gap: var(--space-lg);
+  padding: 1.375rem;
+}
+.invoice-preview-heading {
+  display: grid;
+  gap: var(--space-xs);
+}
+.invoice-preview-heading h2 {
+  font-size: var(--font-size-heading);
+  font-weight: var(--weight-semibold);
+}
+.invoice-preview-heading p {
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: var(--line-height-normal);
+}
+.invoice-preview-heading .invoice-preview-note {
+  color: var(--subtle);
+}
+.invoice-lines {
+  display: grid;
+  border-top: 1px solid var(--divider);
+}
+.invoice-line {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg) 0;
+  border-bottom: 1px solid var(--divider);
+}
+.invoice-line-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+.invoice-line-heading h3 {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.invoice-line-heading p {
+  margin-top: var(--space-2xs);
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-line-amount {
+  flex-shrink: 0;
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.invoice-line-description .textarea {
+  min-height: 4.5rem;
+}
+.invoice-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-lg);
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+}
+.invoice-total strong:last-child {
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.invoice-preview > .invoice-actions {
+  justify-content: flex-end;
+}
+
+/* Exclusions and history */
+.invoice-exclusions.card,
+.invoice-history.card {
+  display: grid;
+  gap: var(--space-md);
+}
+.invoice-exclusions h2 {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+}
+.invoice-exclusions ul,
+.invoice-history-list,
+.invoice-detail-lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.invoice-exclusions li,
+.invoice-history-list li,
+.invoice-detail-lines li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--divider);
+}
+.invoice-exclusions li > div,
+.invoice-history-list li > div,
+.invoice-detail-lines li > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.1875rem;
+}
+.invoice-exclusions li strong,
+.invoice-history-list li strong,
+.invoice-detail-lines li strong {
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.invoice-exclusions li span,
+.invoice-history-list li > div span,
+.invoice-detail-lines li span {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+.invoice-exclusion-date {
+  flex-shrink: 0;
+  color: var(--subtle);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-history-list li > strong {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dialogs */
+.invoice-confirm-summary {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+}
+.invoice-confirm-summary strong {
+  color: var(--foreground);
+  font-size: 0.9375rem;
+}
+.invoice-detail-parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.invoice-detail-parties section,
+.invoice-detail-payment {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+  overflow-wrap: anywhere;
+}
+.invoice-detail-parties h3,
+.invoice-detail-payment h3 {
+  color: var(--subtle);
+  font-size: 0.75rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.invoice-detail-parties span,
+.invoice-detail-payment p {
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  line-height: var(--line-height-normal);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1100px) {
+  .invoice-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invoice-form.card {
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .invoices-page {
+    gap: var(--space-lg);
+  }
+  .invoice-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invoice-detail-parties {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invoice-history-list li {
+    flex-wrap: wrap;
+  }
+  .invoice-history-list li > div {
+    flex-basis: 100%;
+  }
+  .invoice-history-list li > button {
+    margin-left: auto;
+  }
+}

@@ -1,34 +1,40 @@
-import { Select } from "../ui/select";
-
+/** Switches a list between active and archived items. */
 export function ArchiveFilter({
-  id,
   label,
   archived,
   activeLabel = "Ativos",
   archivedLabel = "Arquivados",
   onChange,
+  block = false,
 }: {
-  id: string;
+  id?: string;
   label: string;
   archived: boolean;
   activeLabel?: string;
   archivedLabel?: string;
   onChange: (archived: boolean) => void;
+  block?: boolean;
 }) {
   return (
-    <div>
-      <label className="sr-only" htmlFor={id}>
-        {label}
-      </label>
-      <Select
-        id={id}
-        value={archived ? "archived" : "active"}
-        options={[
-          { value: "active", label: activeLabel },
-          { value: "archived", label: archivedLabel },
-        ]}
-        onValueChange={(value) => onChange(value === "archived")}
-      />
+    <div
+      className={block ? "segmented segmented-block" : "segmented"}
+      role="group"
+      aria-label={label}
+    >
+      <button
+        type="button"
+        aria-pressed={!archived}
+        onClick={() => onChange(false)}
+      >
+        {activeLabel}
+      </button>
+      <button
+        type="button"
+        aria-pressed={archived}
+        onClick={() => onChange(true)}
+      >
+        {archivedLabel}
+      </button>
     </div>
   );
 }

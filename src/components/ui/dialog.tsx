@@ -15,11 +15,11 @@ function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
       <DialogPrimitive.Portal container={container} keepMounted>
         <DialogPrimitive.Backdrop
           data-slot="dialog-overlay"
-          className="settings-dialog-overlay"
+          className="dialog-overlay"
         />
         <DialogPrimitive.Popup
           data-slot="dialog-content"
-          className={cn("settings-dialog", className)}
+          className={cn("dialog", className)}
           {...props}
         />
       </DialogPrimitive.Portal>

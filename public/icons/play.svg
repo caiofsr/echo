@@ -1,3 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-  <path d="M8 4.5a1 1 0 0 0-1.5.87v13.26a1 1 0 0 0 1.5.87l11-6.63a1 1 0 0 0 0-1.74Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="play-title">
+<title id="play-title">Botão de iniciar verde</title>
+<defs>
+<filter id="play-ground" x="0" y="0" width="128" height="128" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="play-side1" x1="32.0" y1="22.9" x2="103.9" y2="107.1" gradientUnits="userSpaceOnUse"><stop stop-color="#4B714D"/><stop offset="1" stop-color="#2C4630"/></linearGradient>
+<linearGradient id="play-bevel2" x1="32.0" y1="22.9" x2="98.9" y2="101.1" gradientUnits="userSpaceOnUse"><stop stop-color="#DDF0D9"/><stop offset="0.45" stop-color="#AAD6A7"/><stop offset="1" stop-color="#638F63"/></linearGradient>
+<radialGradient id="play-face3" cx="52.1" cy="43.2" r="74.3" gradientUnits="userSpaceOnUse"><stop stop-color="#DDF0D9"/><stop offset="0.38" stop-color="#AAD6A7"/><stop offset="0.78" stop-color="#7EAA7C"/><stop offset="1" stop-color="#638F63"/></radialGradient>
+</defs>
+<ellipse cx="70.0" cy="112.0" rx="32.0" ry="4.5" fill="#000" opacity="0.3" filter="url(#play-ground)"/>
+<g id="play-body4"><path d="M32.0 35.8 L32.8 31.2 L35.2 27.3 L38.8 24.4 L43.1 22.9 L47.8 23.1 L52.0 24.8 L92.9 51.1 L96.1 54.0 L101.1 60.0 L103.2 63.7 L103.9 68.0 L103.2 72.3 L101.1 76.0 L97.9 78.9 L57.0 105.2 L52.8 106.9 L48.1 107.1 L43.8 105.6 L40.2 102.7 L35.2 96.7 L32.8 92.8 L32.0 88.2Z" fill="url(#play-side1)"/><path d="M32.0 35.8 L32.8 31.2 L35.2 27.3 L38.8 24.4 L43.1 22.9 L47.8 23.1 L52.0 24.8 L92.9 51.1 L96.1 54.0 L98.2 57.7 L98.9 62.0 L98.2 66.3 L96.1 70.0 L92.9 72.9 L52.0 99.2 L47.8 100.9 L43.1 101.1 L38.8 99.6 L35.2 96.7 L32.8 92.8 L32.0 88.2Z" fill="url(#play-bevel2)"/><path d="M35.4 35.8 L36.0 32.4 L37.7 29.5 L40.4 27.4 L43.6 26.3 L47.0 26.4 L50.2 27.7 L91.1 53.9 L93.5 56.1 L95.0 58.9 L95.5 62.0 L95.0 65.1 L93.5 67.9 L91.1 70.1 L50.2 96.3 L47.0 97.6 L43.6 97.7 L40.4 96.6 L37.7 94.5 L36.0 91.6 L35.4 88.2Z" fill="url(#play-face3)"/></g>
 </svg>

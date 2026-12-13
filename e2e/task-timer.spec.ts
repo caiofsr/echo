@@ -36,7 +36,9 @@ test("inicia, troca e retoma Tarefas preservando períodos e horas dos cards", a
   await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   for (const title of ["Primeira atividade", "Segunda atividade"]) {
-    await page.getByRole("button", { name: "+ Tarefa", exact: true }).click();
+    await page
+      .getByRole("button", { name: "+ Adicionar tarefa", exact: true })
+      .click();
     dialog = page.getByRole("dialog");
     await dialog.getByLabel("Título").fill(title);
     await dialog.getByLabel("Descrição").fill(`Descrição de ${title}`);
@@ -135,7 +137,7 @@ test("exclui Tarefa ativa em duas confirmações e preserva o período encerrado
   await dialog.getByLabel("Nome da coluna").fill("Fazendo");
   await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(dialog).not.toBeVisible();
-  await page.getByRole("button", { name: "+ Tarefa" }).click();
+  await page.getByRole("button", { name: "Adicionar tarefa" }).click();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Título").fill("Descartar atividade antiga");
   await dialog.getByLabel("Descrição").fill("Período preservado após exclusão");

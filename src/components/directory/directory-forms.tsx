@@ -141,7 +141,7 @@ export function ClientForm({
                 <textarea
                   id={`client-${name}`}
                   name={name}
-                  className="input settings-textarea"
+                  className="input textarea"
                   rows={3}
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
@@ -448,7 +448,7 @@ function EntityDialog({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
         <form
-          className="settings-dialog-form"
+          className="dialog-form"
           noValidate
           aria-label={title}
           ref={draftRef}
@@ -463,20 +463,17 @@ function EntityDialog({
             });
           }}
         >
-          <fieldset
-            className="directory-fields"
-            disabled={pending || refreshing}
-          >
+          <fieldset className="dialog-fields" disabled={pending || refreshing}>
             {children}
           </fieldset>
           {error && (
-            <p className="settings-error" role="alert">
+            <p className="form-error" role="alert">
               {error.message ||
                 "Não foi possível salvar. Confira sua conexão e tente novamente."}
             </p>
           )}
           {refreshError && (
-            <p className="settings-error" role="alert">
+            <p className="form-error" role="alert">
               {refreshError}
             </p>
           )}

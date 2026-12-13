@@ -29,6 +29,7 @@ export function createTimerStore(db: Database, clock = Date.now) {
           record: timeRecord,
           taskTitle: boardTask.title,
           projectName: project.name,
+          clientName: client.name,
           taskArchive: boardTask.archiveBatch,
           projectArchive: project.archiveBatch,
           clientArchive: client.archiveBatch,
@@ -58,6 +59,7 @@ export function createTimerStore(db: Database, clock = Date.now) {
                 ...row.record,
                 taskTitle: row.taskTitle,
                 projectName: row.projectName,
+                clientName: row.clientName,
                 isInvoiced: Boolean(row.invoiced),
               },
             ]

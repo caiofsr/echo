@@ -107,7 +107,7 @@ test("lança, corrige e filtra registros de horas", async ({
   expect(csv).not.toContain("175,50");
   expect(csv).not.toContain('"Tarefa"');
 
-  await page.getByLabel("Incluir Tarefa").check();
+  await page.getByRole("checkbox", { name: "Incluir Tarefa" }).check();
   const taskCsvDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Baixar CSV" }).click();
   const taskCsvDownload = await taskCsvDownloadPromise;

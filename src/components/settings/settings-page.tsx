@@ -9,6 +9,7 @@ import { useForm } from "@tanstack/react-form";
 import { useSelector } from "@tanstack/react-store";
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
+import { EmptyState } from "../ui/empty-state";
 import { Input } from "../ui/input";
 import { EchoIcon } from "../ui/icons";
 import {
@@ -52,83 +53,96 @@ export function SettingsPage() {
   );
 
   return (
-    <section className="page-content settings-page">
-      <h1>Configurações</h1>
-      <p className="settings-intro">
-        Cadastre as informações que poderão aparecer nas suas faturas.
-      </p>
-      <TimerPreferences />
-      <CompanyForm company={data.company} />
-      <section className="settings-section" aria-labelledby="payment-heading">
-        <div className="settings-section-heading">
-          <div>
-            <h2 id="payment-heading">Dados de pagamento</h2>
-            <p>Crie conjuntos diferentes para escolher ao emitir uma fatura.</p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setEditingPaymentMethod(null);
-              setAddingPaymentMethod(true);
-            }}
-          >
-            Adicionar conjunto
-          </Button>
+    <section className="settings-page">
+      <header className="page-header">
+        <div>
+          <h1>Configurações</h1>
+          <p>Cadastre as informações que poderão aparecer nas suas faturas.</p>
         </div>
-        {addingPaymentMethod && (
-          <PaymentMethodForm
-            key="new"
-            onCancel={() => setAddingPaymentMethod(false)}
-            onSaved={() => setAddingPaymentMethod(false)}
-          />
-        )}
-        {selectedPaymentMethod && (
-          <PaymentMethodForm
-            key={selectedPaymentMethod.id}
-            paymentMethod={selectedPaymentMethod}
-            onCancel={() => setEditingPaymentMethod(null)}
-            onSaved={() => setEditingPaymentMethod(null)}
-          />
-        )}
-        {data.paymentMethods.length === 0 && !addingPaymentMethod ? (
-          <div className="settings-empty">
-            <h3>Nenhum conjunto cadastrado</h3>
-            <p>
-              Adicione instruções de recebimento, como transferência ou PIX.
-              Elas só serão usadas quando você escolher uma para a fatura.
-            </p>
-          </div>
-        ) : (
-          <ul
-            className="payment-method-list"
-            aria-label="Dados de pagamento salvos"
+      </header>
+      <div className="settings-layout">
+        <CompanyForm company={data.company} />
+        <div className="settings-column">
+          <section
+            className="settings-section card"
+            aria-labelledby="payment-heading"
           >
-            {data.paymentMethods.map((method) => (
-              <li className="payment-method" key={method.id}>
-                <div className="payment-method-copy">
-                  <h3>{method.label}</h3>
-                  <p>{method.instructions}</p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="min-w-11 min-h-11"
-                  aria-label={`Editar ${method.label}`}
-                  title={`Editar ${method.label}`}
-                  onClick={() => {
-                    setAddingPaymentMethod(false);
-                    setEditingPaymentMethod(method.id);
-                  }}
-                >
-                  <EchoIcon name="edit" size={20} className="size-5" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+            <div className="card-head">
+              <div>
+                <h2 id="payment-heading" className="section-title">
+                  Dados de pagamento
+                </h2>
+                <p className="section-description">
+                  Crie conjuntos diferentes para escolher ao emitir uma fatura.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setEditingPaymentMethod(null);
+                  setAddingPaymentMethod(true);
+                }}
+              >
+                Adicionar conjunto
+              </Button>
+            </div>
+            {addingPaymentMethod && (
+              <PaymentMethodForm
+                key="new"
+                onCancel={() => setAddingPaymentMethod(false)}
+                onSaved={() => setAddingPaymentMethod(false)}
+              />
+            )}
+            {selectedPaymentMethod && (
+              <PaymentMethodForm
+                key={selectedPaymentMethod.id}
+                paymentMethod={selectedPaymentMethod}
+                onCancel={() => setEditingPaymentMethod(null)}
+                onSaved={() => setEditingPaymentMethod(null)}
+              />
+            )}
+            {data.paymentMethods.length === 0 && !addingPaymentMethod ? (
+              <EmptyState
+                icon="invoices"
+                title="Nenhum conjunto cadastrado"
+                description="Adicione instruções de recebimento, como transferência ou PIX. Elas só serão usadas quando você escolher uma para a fatura."
+                headingLevel={3}
+                compact
+              />
+            ) : (
+              <ul
+                className="payment-method-list"
+                aria-label="Dados de pagamento salvos"
+              >
+                {data.paymentMethods.map((method) => (
+                  <li className="payment-method" key={method.id}>
+                    <div className="payment-method-copy">
+                      <h3>{method.label}</h3>
+                      <p>{method.instructions}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Editar ${method.label}`}
+                      title={`Editar ${method.label}`}
+                      onClick={() => {
+                        setAddingPaymentMethod(false);
+                        setEditingPaymentMethod(method.id);
+                      }}
+                    >
+                      <EchoIcon name="edit" size={18} />
+                      Editar
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <TimerPreferences />
+        </div>
+      </div>
     </section>
   );
 }
@@ -162,11 +176,18 @@ function CompanyForm({ company }: { company: Company | null }) {
   const draftRef = useUnsavedChanges(dirty);
 
   return (
-    <section className="settings-section" aria-labelledby="company-heading">
-      <h2 id="company-heading">Empresa</h2>
-      <p className="settings-section-description">
-        Use o nome que deve aparecer como emissor nas faturas.
-      </p>
+    <section
+      className="settings-section settings-company card"
+      aria-labelledby="company-heading"
+    >
+      <div>
+        <h2 id="company-heading" className="section-title">
+          Empresa
+        </h2>
+        <p className="section-description">
+          Use o nome que deve aparecer como emissor nas faturas.
+        </p>
+      </div>
       <form
         className="settings-form"
         ref={draftRef}
@@ -243,7 +264,7 @@ function CompanyForm({ company }: { company: Company | null }) {
                   name={field.name}
                   autoComplete="street-address"
                   rows={3}
-                  className="input settings-textarea"
+                  className="input textarea"
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
@@ -253,22 +274,24 @@ function CompanyForm({ company }: { company: Company | null }) {
           </form.Field>
         </div>
         {save.isError && (
-          <p className="settings-error" role="alert">
+          <p className="form-error" role="alert">
             {save.error instanceof Error
               ? save.error.message
               : "Não foi possível salvar. Confira sua conexão e tente novamente."}
           </p>
         )}
         {save.isSuccess && !dirty && (
-          <p className="settings-success" role="status">
+          <p className="form-success" role="status">
             Dados da empresa salvos.
           </p>
         )}
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(submitting) => (
-            <Button type="submit" disabled={submitting || save.isPending}>
-              {submitting || save.isPending ? "Salvando…" : "Salvar empresa"}
-            </Button>
+            <div className="form-actions">
+              <Button type="submit" disabled={submitting || save.isPending}>
+                {submitting || save.isPending ? "Salvando…" : "Salvar empresa"}
+              </Button>
+            </div>
           )}
         </form.Subscribe>
       </form>
@@ -348,7 +371,7 @@ function PaymentMethodForm({
           Informe os dados de recebimento que poderão aparecer nas suas faturas.
         </DialogDescription>
         <form
-          className="settings-dialog-form"
+          className="dialog-form"
           ref={draftRef}
           aria-label={
             paymentMethod
@@ -409,7 +432,7 @@ function PaymentMethodForm({
                   name={field.name}
                   required
                   rows={4}
-                  className="input settings-textarea"
+                  className="input textarea"
                   placeholder="Informe os dados que devem aparecer na fatura."
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
@@ -419,14 +442,14 @@ function PaymentMethodForm({
             )}
           </form.Field>
           {mutation.isError && (
-            <p className="settings-error" role="alert">
+            <p className="form-error" role="alert">
               {mutation.error instanceof Error
                 ? mutation.error.message
                 : "Não foi possível salvar. Confira sua conexão e tente novamente."}
             </p>
           )}
           {mutation.isSuccess && (
-            <p className="settings-success" role="status">
+            <p className="form-success" role="status">
               Dados de pagamento salvos.
             </p>
           )}

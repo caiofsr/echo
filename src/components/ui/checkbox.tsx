@@ -16,7 +16,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         data-slot="checkbox-indicator"
         className="grid place-content-center text-current transition-none [&>img]:size-3.5"
       >
-        <img src="/icons/check.svg" alt="" width="14" height="14" />
+        <img src="/icons/check-sm.svg" alt="" width="14" height="14" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

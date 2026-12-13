@@ -1,3 +1,4 @@
+import { EchoIcon } from "./icons";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 
 export type SelectOption = {
@@ -49,7 +50,7 @@ export function Select({
       >
         <SelectPrimitive.Value placeholder={placeholder} />
         <SelectPrimitive.Icon className="select-icon">
-          <img src="/icons/chevron-down.svg" alt="" width="20" height="20" />
+          <EchoIcon name="chevron-down" size={18} />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>

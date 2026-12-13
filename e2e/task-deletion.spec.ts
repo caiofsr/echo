@@ -22,7 +22,7 @@ test("confere o destino das horas e exclui uma Tarefa em andamento", async ({
   await page.getByRole("button", { name: "Nova coluna" }).click();
   await dialog.getByLabel("Nome da coluna").fill("Em andamento");
   await save();
-  await page.getByRole("button", { name: "+ Tarefa" }).click();
+  await page.getByRole("button", { name: "Adicionar tarefa" }).click();
   const title = "Revisar catálogo";
   await dialog.getByLabel("Título").fill(title);
   await save();

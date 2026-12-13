@@ -74,7 +74,10 @@ test("organiza tarefas e colunas no quadro com persistência no servidor", async
   await expect(columns.nth(0).getByText("Sem tarefas.")).toBeVisible();
 
   // Criar e editar Tarefas com título, descrição e Projeto opcionais.
-  await columns.nth(0).getByRole("button", { name: "+ Tarefa" }).click();
+  await columns
+    .nth(0)
+    .getByRole("button", { name: "Adicionar tarefa" })
+    .click();
   dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(dialog.getByText("Informe o título da tarefa.")).toBeVisible();

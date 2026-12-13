@@ -1,133 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="trash-title">
-  <title id="trash-title">Lixeira volumétrica em metal fosco com tampa, alça e caneluras sutis</title>
-  <defs>
-    <!-- Ground blur filter with safe bounds to prevent clipping -->
-    <filter id="trash-shadow" x="10" y="94" width="108" height="30" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="3.2"/>
-    </filter>
-
-    <!-- Main cylindrical body gradient: light upper-left, turning shadow right -->
-    <linearGradient id="trash-body-grad" x1="30" y1="50" x2="98" y2="104" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#94a3b8"/>
-      <stop offset="0.18" stop-color="#f1f5f9"/>
-      <stop offset="0.42" stop-color="#cbd5e1"/>
-      <stop offset="0.70" stop-color="#64748b"/>
-      <stop offset="0.90" stop-color="#334155"/>
-      <stop offset="1" stop-color="#475569"/>
-    </linearGradient>
-
-    <!-- Base ring bevel gradient for grounding weight -->
-    <linearGradient id="trash-base-grad" x1="36" y1="102" x2="92" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#475569"/>
-      <stop offset="0.6" stop-color="#334155"/>
-      <stop offset="1" stop-color="#1e293b"/>
-    </linearGradient>
-
-    <!-- Lid domed top face gradient -->
-    <linearGradient id="trash-lid-top-grad" x1="28" y1="32" x2="100" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.25" stop-color="#e2e8f0"/>
-      <stop offset="0.65" stop-color="#94a3b8"/>
-      <stop offset="1" stop-color="#475569"/>
-    </linearGradient>
-
-    <!-- Lid vertical skirt rim gradient -->
-    <linearGradient id="trash-lid-rim-grad" x1="26" y1="44" x2="102" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#94a3b8"/>
-      <stop offset="0.22" stop-color="#e2e8f0"/>
-      <stop offset="0.65" stop-color="#64748b"/>
-      <stop offset="1" stop-color="#334155"/>
-    </linearGradient>
-
-    <!-- Handle arch front-face gradient -->
-    <linearGradient id="trash-handle-grad" x1="50" y1="16" x2="78" y2="38" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.30" stop-color="#e2e8f0"/>
-      <stop offset="0.70" stop-color="#64748b"/>
-      <stop offset="1" stop-color="#334155"/>
-    </linearGradient>
-
-    <!-- Handle thickness / underbody shade -->
-    <linearGradient id="trash-handle-under-grad" x1="50" y1="22" x2="78" y2="38" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#475569"/>
-      <stop offset="1" stop-color="#1e293b"/>
-    </linearGradient>
-
-    <!-- Subtle vertical rib highlight & shade gradients -->
-    <linearGradient id="trash-rib-light-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
-      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.40"/>
-      <stop offset="1" stop-color="#e2e8f0" stop-opacity="0.15"/>
-    </linearGradient>
-
-    <linearGradient id="trash-rib-shade-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1e293b" stop-opacity="0.38"/>
-      <stop offset="1" stop-color="#0f172a" stop-opacity="0.20"/>
-    </linearGradient>
-  </defs>
-
-  <!-- 1. Ground Shadow: soft isometric projection, anchored at base -->
-  <g id="trash-ground">
-    <ellipse cx="64" cy="110" rx="42" ry="7" fill="#0f172a" opacity="0.16" filter="url(#trash-shadow)"/>
-  </g>
-
-  <!-- 2. Can Receptacle Body: tapered cylinder with base ring and vertical ribs -->
-  <g id="trash-body">
-    <!-- Main outer wall: top tucks cleanly under lid, tapers to bottom -->
-    <path d="M 30 48 Q 64 57 98 48 L 92 103 Q 64 112 36 103 Z" fill="url(#trash-body-grad)"/>
-
-    <!-- Left Rib (x ~ 49) -->
-    <path d="M 48 60 L 49.5 98" stroke="url(#trash-rib-light-grad)" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M 50.5 60 L 52 98" stroke="url(#trash-rib-shade-grad)" stroke-width="2" stroke-linecap="round"/>
-
-    <!-- Center Rib (x ~ 64) -->
-    <path d="M 63 61 L 63 100" stroke="url(#trash-rib-light-grad)" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M 65.5 61 L 65.5 100" stroke="url(#trash-rib-shade-grad)" stroke-width="2" stroke-linecap="round"/>
-
-    <!-- Right Rib (x ~ 78) -->
-    <path d="M 78 60 L 76.5 98" stroke="url(#trash-rib-light-grad)" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
-    <path d="M 80.2 60 L 78.7 98" stroke="url(#trash-rib-shade-grad)" stroke-width="2.5" stroke-linecap="round"/>
-
-    <!-- Base rim / foot bevel thickness -->
-    <path d="M 36 103 Q 64 112 92 103 L 91.5 106 Q 64 114.5 36.5 106 Z" fill="url(#trash-base-grad)"/>
-
-    <!-- Contact shadow cast by overhanging lid onto can body -->
-    <path d="M 29 52 Q 64 62 99 52 Q 64 57 29 52 Z" fill="#0f172a" opacity="0.36"/>
-  </g>
-
-  <!-- 3. Lid (Tampa): overhanging skirt rim, domed surface, bevel and step plateau -->
-  <g id="trash-lid">
-    <!-- Lid vertical rim / skirt -->
-    <path d="M 26 44 Q 64 54 102 44 L 102 49 Q 64 59 26 49 Z" fill="url(#trash-lid-rim-grad)"/>
-
-    <!-- Lid domed top surface -->
-    <path d="M 26 44 Q 64 34 102 44 Q 64 54 26 44 Z" fill="url(#trash-lid-top-grad)"/>
-
-    <!-- Specular highlight bevel along light-facing rim crest -->
-    <path d="M 28 43.5 Q 64 34.5 100 43.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.85"/>
-
-    <!-- Concentric plateau ring for structural stiffness and handle mount -->
-    <ellipse cx="64" cy="42" rx="25" ry="5.5" fill="#e2e8f0" opacity="0.45"/>
-    <ellipse cx="64" cy="41.5" rx="23" ry="5" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.6"/>
-  </g>
-
-  <!-- 4. Handle (Alça): contoured bridge grip with opening, top highlight and brackets -->
-  <g id="trash-handle">
-    <!-- Cast shadow of handle onto lid top -->
-    <ellipse cx="65" cy="40" rx="14" ry="2.5" fill="#0f172a" opacity="0.25"/>
-
-    <!-- Handle underbody / thickness extrusion -->
-    <path d="M 50 38 L 50 26 Q 50 16 64 16 Q 78 16 78 26 L 78 38 L 72.5 38 L 72.5 27 Q 72.5 21.5 64 21.5 Q 55.5 21.5 55.5 27 L 55.5 38 Z" fill="url(#trash-handle-under-grad)"/>
-
-    <!-- Handle front face -->
-    <path d="M 51 37 L 51 26 Q 51 17 64 17 Q 77 17 77 26 L 77 37 L 72.5 37 L 72.5 27 Q 72.5 22 64 22 Q 55.5 22 55.5 27 L 55.5 37 Z" fill="url(#trash-handle-grad)"/>
-
-    <!-- Handle top highlight ridge catching upper-left light -->
-    <path d="M 54 22 Q 64 18 74 22" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.9"/>
-
-    <!-- Handle mounting brackets anchored to the lid -->
-    <rect x="49" y="35" width="7.5" height="3.5" rx="1.75" fill="#64748b"/>
-    <rect x="71.5" y="35" width="7.5" height="3.5" rx="1.75" fill="#475569"/>
-    <rect x="50" y="35" width="5.5" height="1.8" rx="0.9" fill="#e2e8f0" opacity="0.8"/>
-  </g>
+<title id="trash-title">Lixeira em cerâmica terrosa com tampa</title>
+<defs>
+<filter id="trash-ground" x="0" y="0" width="128" height="128" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="trash-side1" x1="46.0" y1="12.0" x2="81.0" y2="29.6" gradientUnits="userSpaceOnUse"><stop stop-color="#8A4339"/><stop offset="1" stop-color="#5A2A24"/></linearGradient>
+<linearGradient id="trash-bevel2" x1="46.0" y1="12.0" x2="78.0" y2="26.0" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.45" stop-color="#E99383"/><stop offset="1" stop-color="#A9544A"/></linearGradient>
+<radialGradient id="trash-face3" cx="55.6" cy="15.6" r="30.4" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.38" stop-color="#E99383"/><stop offset="0.78" stop-color="#C56A5B"/><stop offset="1" stop-color="#A9544A"/></radialGradient>
+<linearGradient id="trash-side5" x1="24.6" y1="40.0" x2="104.4" y2="112.0" gradientUnits="userSpaceOnUse"><stop stop-color="#8A4339"/><stop offset="1" stop-color="#5A2A24"/></linearGradient>
+<linearGradient id="trash-bevel6" x1="24.6" y1="40.0" x2="99.4" y2="106.0" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.45" stop-color="#E99383"/><stop offset="1" stop-color="#A9544A"/></linearGradient>
+<radialGradient id="trash-face7" cx="47.0" cy="57.2" r="71.0" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.38" stop-color="#E99383"/><stop offset="0.78" stop-color="#C56A5B"/><stop offset="1" stop-color="#A9544A"/></radialGradient>
+<clipPath id="trash-clip9"><path d="M51.0 93.9 L50.9 94.6 L50.7 95.4 L50.2 96.0 L49.6 96.5 L48.9 96.9 L48.1 97.0 L47.4 96.9 L46.6 96.7 L46.0 96.2 L45.5 95.6 L45.1 94.9 L45.0 94.1 L43.0 54.1 L43.1 53.4 L43.3 52.6 L43.8 52.0 L44.4 51.5 L45.1 51.1 L45.9 51.0 L46.6 51.1 L47.4 51.3 L48.0 51.8 L48.5 52.4 L48.9 53.1 L49.0 53.9Z"/></clipPath>
+<linearGradient id="trash-floor10" x1="43.0" y1="51.0" x2="51.0" y2="97.0" gradientUnits="userSpaceOnUse"><stop stop-color="#E99383"/><stop offset="0.6" stop-color="#FBC7BC"/><stop offset="1" stop-color="#E99383"/></linearGradient>
+<clipPath id="trash-clip11"><path d="M65.0 94.0 L64.9 94.8 L64.6 95.5 L64.1 96.1 L63.5 96.6 L62.8 96.9 L62.0 97.0 L61.2 96.9 L60.5 96.6 L59.9 96.1 L59.4 95.5 L59.1 94.8 L59.0 94.0 L59.0 54.0 L59.1 53.2 L59.4 52.5 L59.9 51.9 L60.5 51.4 L61.2 51.1 L62.0 51.0 L62.8 51.1 L63.5 51.4 L64.1 51.9 L64.6 52.5 L64.9 53.2 L65.0 54.0Z"/></clipPath>
+<linearGradient id="trash-floor12" x1="59.0" y1="51.0" x2="65.0" y2="97.0" gradientUnits="userSpaceOnUse"><stop stop-color="#E99383"/><stop offset="0.6" stop-color="#FBC7BC"/><stop offset="1" stop-color="#E99383"/></linearGradient>
+<clipPath id="trash-clip13"><path d="M79.0 94.1 L78.9 94.9 L78.5 95.6 L78.0 96.2 L77.4 96.7 L76.6 96.9 L75.9 97.0 L75.1 96.9 L74.4 96.5 L73.8 96.0 L73.3 95.4 L73.1 94.6 L73.0 93.9 L75.0 53.9 L75.1 53.1 L75.5 52.4 L76.0 51.8 L76.6 51.3 L77.4 51.1 L78.1 51.0 L78.9 51.1 L79.6 51.5 L80.2 52.0 L80.7 52.6 L80.9 53.4 L81.0 54.1Z"/></clipPath>
+<linearGradient id="trash-floor14" x1="73.0" y1="51.0" x2="81.0" y2="97.0" gradientUnits="userSpaceOnUse"><stop stop-color="#E99383"/><stop offset="0.6" stop-color="#FBC7BC"/><stop offset="1" stop-color="#E99383"/></linearGradient>
+<filter id="trash-contact15" x="0" y="0" width="128" height="128" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="2"/></filter>
+<linearGradient id="trash-side16" x1="16.0" y1="22.0" x2="111.6" y2="42.4" gradientUnits="userSpaceOnUse"><stop stop-color="#8A4339"/><stop offset="1" stop-color="#5A2A24"/></linearGradient>
+<linearGradient id="trash-bevel17" x1="16.0" y1="22.0" x2="108.0" y2="38.0" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.45" stop-color="#E99383"/><stop offset="1" stop-color="#A9544A"/></linearGradient>
+<radialGradient id="trash-face18" cx="43.6" cy="26.2" r="87.4" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.38" stop-color="#E99383"/><stop offset="0.78" stop-color="#C56A5B"/><stop offset="1" stop-color="#A9544A"/></radialGradient>
+</defs>
+<ellipse cx="64.0" cy="112.0" rx="36.0" ry="4.5" fill="#000" opacity="0.3" filter="url(#trash-ground)"/>
+<g id="trash-handle4"><path d="M46.0 18.0 L46.2 16.4 L46.8 15.0 L47.8 13.8 L49.0 12.8 L50.4 12.2 L52.0 12.0 L72.0 12.0 L73.6 12.2 L75.0 12.8 L76.2 13.8 L79.2 17.4 L80.2 18.6 L80.8 20.0 L81.0 21.6 L81.0 23.6 L80.8 25.2 L80.2 26.6 L79.2 27.8 L78.0 28.8 L76.6 29.4 L75.0 29.6 L55.0 29.6 L53.4 29.4 L52.0 28.8 L50.8 27.8 L47.8 24.2 L46.8 23.0 L46.2 21.6 L46.0 20.0Z" fill="url(#trash-side1)"/><path d="M72.0 12.0 L73.6 12.2 L75.0 12.8 L76.2 13.8 L77.2 15.0 L77.8 16.4 L78.0 18.0 L78.0 20.0 L77.8 21.6 L77.2 23.0 L76.2 24.2 L75.0 25.2 L73.6 25.8 L72.0 26.0 L52.0 26.0 L50.4 25.8 L49.0 25.2 L47.8 24.2 L46.8 23.0 L46.2 21.6 L46.0 20.0 L46.0 18.0 L46.2 16.4 L46.8 15.0 L47.8 13.8 L49.0 12.8 L50.4 12.2 L52.0 12.0Z" fill="url(#trash-bevel2)"/><path d="M72.0 14.0 L73.0 14.1 L74.0 14.5 L74.8 15.2 L75.5 16.0 L75.9 17.0 L76.0 18.0 L76.0 20.0 L75.9 21.0 L75.5 22.0 L74.8 22.8 L74.0 23.5 L73.0 23.9 L72.0 24.0 L52.0 24.0 L51.0 23.9 L50.0 23.5 L49.2 22.8 L48.5 22.0 L48.1 21.0 L48.0 20.0 L48.0 18.0 L48.1 17.0 L48.5 16.0 L49.2 15.2 L50.0 14.5 L51.0 14.1 L52.0 14.0Z" fill="url(#trash-face3)"/></g>
+<g id="trash-bin8"><path d="M24.6 44.5 L24.6 43.4 L25.0 42.3 L25.6 41.4 L26.4 40.6 L27.5 40.2 L28.6 40.0 L95.4 40.0 L96.5 40.2 L97.6 40.6 L98.4 41.4 L103.4 47.4 L104.0 48.3 L104.4 49.4 L104.4 50.5 L97.1 104.2 L96.5 106.3 L95.5 108.2 L94.1 109.8 L92.3 111.0 L90.3 111.7 L88.1 112.0 L45.9 112.0 L43.7 111.7 L41.7 111.0 L39.9 109.8 L38.5 108.2 L33.5 102.2 L32.5 100.3 L31.9 98.2Z" fill="url(#trash-side5)"/><path d="M24.6 44.5 L24.6 43.4 L25.0 42.3 L25.6 41.4 L26.4 40.6 L27.5 40.2 L28.6 40.0 L95.4 40.0 L96.5 40.2 L97.6 40.6 L98.4 41.4 L99.0 42.3 L99.4 43.4 L99.4 44.5 L92.1 98.2 L91.5 100.3 L90.5 102.2 L89.1 103.8 L87.3 105.0 L85.3 105.7 L83.1 106.0 L40.9 106.0 L38.7 105.7 L36.7 105.0 L34.9 103.8 L33.5 102.2 L32.5 100.3 L31.9 98.2Z" fill="url(#trash-bevel6)"/><path d="M28.0 44.1 L28.0 43.9 L28.0 43.7 L28.1 43.6 L28.3 43.5 L28.4 43.4 L28.6 43.4 L95.4 43.4 L95.6 43.4 L95.7 43.5 L95.9 43.6 L96.0 43.7 L96.0 43.9 L96.0 44.1 L88.7 97.8 L88.4 99.0 L87.7 100.2 L86.8 101.2 L85.7 102.0 L84.5 102.4 L83.1 102.6 L40.9 102.6 L39.5 102.4 L38.3 102.0 L37.2 101.2 L36.3 100.2 L35.6 99.0 L35.3 97.8Z" fill="url(#trash-face7)"/></g>
+<g clip-path="url(#trash-clip9)"><path d="M51.0 93.9 L50.9 94.6 L50.7 95.4 L50.2 96.0 L49.6 96.5 L48.9 96.9 L48.1 97.0 L47.4 96.9 L46.6 96.7 L46.0 96.2 L45.5 95.6 L45.1 94.9 L45.0 94.1 L43.0 54.1 L43.1 53.4 L43.3 52.6 L43.8 52.0 L44.4 51.5 L45.1 51.1 L45.9 51.0 L46.6 51.1 L47.4 51.3 L48.0 51.8 L48.5 52.4 L48.9 53.1 L49.0 53.9Z" fill="#7A3A31"/><path d="M51.8 94.9 L51.7 95.6 L51.5 96.4 L51.0 97.0 L50.4 97.5 L49.7 97.9 L48.9 98.0 L48.2 97.9 L47.4 97.7 L46.8 97.2 L46.3 96.6 L45.9 95.9 L45.8 95.1 L43.8 55.1 L43.9 54.4 L44.1 53.6 L44.6 53.0 L45.2 52.5 L45.9 52.1 L46.7 52.0 L47.4 52.1 L48.2 52.3 L48.8 52.8 L49.3 53.4 L49.7 54.1 L49.8 54.9Z" fill="url(#trash-floor10)"/></g>
+<g clip-path="url(#trash-clip11)"><path d="M65.0 94.0 L64.9 94.8 L64.6 95.5 L64.1 96.1 L63.5 96.6 L62.8 96.9 L62.0 97.0 L61.2 96.9 L60.5 96.6 L59.9 96.1 L59.4 95.5 L59.1 94.8 L59.0 94.0 L59.0 54.0 L59.1 53.2 L59.4 52.5 L59.9 51.9 L60.5 51.4 L61.2 51.1 L62.0 51.0 L62.8 51.1 L63.5 51.4 L64.1 51.9 L64.6 52.5 L64.9 53.2 L65.0 54.0Z" fill="#7A3A31"/><path d="M65.8 95.0 L65.7 95.8 L65.4 96.5 L64.9 97.1 L64.3 97.6 L63.6 97.9 L62.8 98.0 L62.0 97.9 L61.3 97.6 L60.7 97.1 L60.2 96.5 L59.9 95.8 L59.8 95.0 L59.8 55.0 L59.9 54.2 L60.2 53.5 L60.7 52.9 L61.3 52.4 L62.0 52.1 L62.8 52.0 L63.6 52.1 L64.3 52.4 L64.9 52.9 L65.4 53.5 L65.7 54.2 L65.8 55.0Z" fill="url(#trash-floor12)"/></g>
+<g clip-path="url(#trash-clip13)"><path d="M79.0 94.1 L78.9 94.9 L78.5 95.6 L78.0 96.2 L77.4 96.7 L76.6 96.9 L75.9 97.0 L75.1 96.9 L74.4 96.5 L73.8 96.0 L73.3 95.4 L73.1 94.6 L73.0 93.9 L75.0 53.9 L75.1 53.1 L75.5 52.4 L76.0 51.8 L76.6 51.3 L77.4 51.1 L78.1 51.0 L78.9 51.1 L79.6 51.5 L80.2 52.0 L80.7 52.6 L80.9 53.4 L81.0 54.1Z" fill="#7A3A31"/><path d="M79.8 95.1 L79.7 95.9 L79.3 96.6 L78.8 97.2 L78.2 97.7 L77.4 97.9 L76.7 98.0 L75.9 97.9 L75.2 97.5 L74.6 97.0 L74.1 96.4 L73.9 95.6 L73.8 94.9 L75.8 54.9 L75.9 54.1 L76.3 53.4 L76.8 52.8 L77.4 52.3 L78.2 52.1 L78.9 52.0 L79.7 52.1 L80.4 52.5 L81.0 53.0 L81.5 53.6 L81.7 54.4 L81.8 55.1Z" fill="url(#trash-floor14)"/></g>
+<path d="M100.0 27.0 L101.8 27.2 L103.5 27.9 L104.9 29.1 L106.1 30.5 L106.8 32.2 L107.0 34.0 L107.0 36.0 L106.8 37.8 L106.1 39.5 L104.9 40.9 L103.5 42.1 L101.8 42.8 L100.0 43.0 L26.0 43.0 L24.2 42.8 L22.5 42.1 L21.1 40.9 L19.9 39.5 L19.2 37.8 L19.0 36.0 L19.0 34.0 L19.2 32.2 L19.9 30.5 L21.1 29.1 L22.5 27.9 L24.2 27.2 L26.0 27.0Z" fill="#000" opacity="0.4" filter="url(#trash-contact15)"/>
+<g id="trash-lid19"><path d="M16.0 29.0 L16.2 27.2 L16.9 25.5 L18.1 24.1 L19.5 22.9 L21.2 22.2 L23.0 22.0 L101.0 22.0 L102.8 22.2 L104.5 22.9 L106.0 24.1 L109.5 28.4 L110.7 29.9 L111.4 31.6 L111.6 33.4 L111.6 35.4 L111.4 37.2 L110.7 38.9 L109.5 40.4 L108.1 41.5 L106.4 42.2 L104.6 42.4 L26.6 42.4 L24.8 42.2 L23.1 41.5 L21.6 40.4 L18.1 36.0 L16.9 34.5 L16.2 32.8 L16.0 31.0Z" fill="url(#trash-side16)"/><path d="M101.0 22.0 L102.8 22.2 L104.5 22.9 L105.9 24.1 L107.1 25.5 L107.8 27.2 L108.0 29.0 L108.0 31.0 L107.8 32.8 L107.1 34.5 L105.9 35.9 L104.5 37.1 L102.8 37.8 L101.0 38.0 L23.0 38.0 L21.2 37.8 L19.5 37.1 L18.1 35.9 L16.9 34.5 L16.2 32.8 L16.0 31.0 L16.0 29.0 L16.2 27.2 L16.9 25.5 L18.1 24.1 L19.5 22.9 L21.2 22.2 L23.0 22.0Z" fill="url(#trash-bevel17)"/><path d="M101.0 24.4 L102.2 24.6 L103.3 25.0 L104.3 25.7 L105.0 26.7 L105.4 27.8 L105.6 29.0 L105.6 31.0 L105.4 32.2 L105.0 33.3 L104.3 34.3 L103.3 35.0 L102.2 35.4 L101.0 35.6 L23.0 35.6 L21.8 35.4 L20.7 35.0 L19.7 34.3 L19.0 33.3 L18.6 32.2 L18.4 31.0 L18.4 29.0 L18.6 27.8 L19.0 26.7 L19.7 25.7 L20.7 25.0 L21.8 24.6 L23.0 24.4Z" fill="url(#trash-face18)"/></g>
 </svg>

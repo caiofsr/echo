@@ -23,6 +23,7 @@ import type {
 } from "../../lib/invoice-input";
 import { issueInvoice, previewInvoice } from "../../server/functions/invoices";
 import { Button } from "../ui/button";
+import { EmptyState } from "../ui/empty-state";
 import {
   Dialog,
   DialogContent,
@@ -190,346 +191,392 @@ export function InvoicesPage() {
     : null;
 
   return (
-    <section className="page-content invoices-page">
-      <h1>Faturas</h1>
-      <p className="settings-intro">
-        Selecione o cliente e o período para conferir o que entra na próxima
-        fatura. A prévia não interrompe o cronômetro, não reserva numeração e
-        não bloqueia horas.
-      </p>
-
-      <form className="invoice-form" onSubmit={submit}>
-        <div className="invoice-form-grid">
-          <label className="field" htmlFor="invoice-client">
-            Cliente
-            <Select
-              id="invoice-client"
-              value={form.clientId}
-              onValueChange={(clientId) =>
-                changeRange({ clientId, numberStart: "1" })
-              }
-              placeholder="Escolha um cliente"
-              options={clients.map((client) => ({
-                value: String(client.id),
-                label: client.name,
-              }))}
-            />
-          </label>
-          <label className="field" htmlFor="invoice-currency">
-            Moeda da fatura
-            <Select
-              id="invoice-currency"
-              value={form.currency}
-              onValueChange={(value) =>
-                changeRange({ currency: value as Form["currency"] })
-              }
-              options={currencyOptions}
-            />
-          </label>
-          <label className="field" htmlFor="invoice-from">
-            De
-            <Input
-              id="invoice-from"
-              type="date"
-              value={form.from}
-              max={form.to || undefined}
-              onChange={(event) => changeRange({ from: event.target.value })}
-            />
-          </label>
-          <label className="field" htmlFor="invoice-to">
-            Até
-            <Input
-              id="invoice-to"
-              type="date"
-              value={form.to}
-              min={form.from || undefined}
-              onChange={(event) => changeRange({ to: event.target.value })}
-            />
-          </label>
-          <label className="field" htmlFor="invoice-rate">
-            Cotação
-            <Input
-              id="invoice-rate"
-              inputMode="decimal"
-              placeholder="1 USD = X BRL"
-              value={form.exchangeRate}
-              onChange={(event) =>
-                changeRange({ exchangeRate: event.target.value })
-              }
-            />
-            <span className="field-hint">
-              Obrigatória apenas quando houver valores em outra moeda.
-            </span>
-          </label>
-          <label className="field" htmlFor="invoice-language">
-            Idioma
-            <Select
-              id="invoice-language"
-              value={form.language}
-              onValueChange={(value) =>
-                changeRange({ language: value as Form["language"] })
-              }
-              options={languageOptions}
-            />
-          </label>
-          <label className="field" htmlFor="invoice-payment">
-            Dados de pagamento
-            <Select
-              id="invoice-payment"
-              value={form.paymentMethodId}
-              disabled={paymentMethods.length === 0}
-              placeholder={
-                paymentMethods.length
-                  ? "Escolha um conjunto"
-                  : "Nenhum conjunto cadastrado"
-              }
-              options={paymentMethods.map((method) => ({
-                value: String(method.id),
-                label: method.label,
-              }))}
-              onValueChange={(paymentMethodId) => update({ paymentMethodId })}
-            />
-          </label>
-          <label className="field" htmlFor="invoice-number-start">
-            {latestNumber ? "Próximo número" : "Número inicial da sequência"}
-            <Input
-              id="invoice-number-start"
-              type="number"
-              min={1}
-              step={1}
-              required={!latestNumber}
-              value={latestNumber ? String(latestNumber + 1) : form.numberStart}
-              disabled={latestNumber > 0}
-              onChange={(event) => update({ numberStart: event.target.value })}
-            />
-            <span className="field-hint">
-              {latestNumber
-                ? "A sequência considera faturas emitidas e canceladas."
-                : "Defina o próximo número após sua sequência externa, se houver."}
-            </span>
-          </label>
+    <section className="invoices-page">
+      <header className="page-header">
+        <div>
+          <h1>Faturas</h1>
+          <p>
+            Escolha o cliente e o período, confira a prévia e emita. A prévia
+            não reserva numeração nem bloqueia horas.
+          </p>
         </div>
+      </header>
 
-        {paymentMethods.length === 0 && (
-          <p className="field-hint">
-            Cadastre um conjunto de dados de pagamento em{" "}
-            <Link to="/settings">Configurações</Link> para escolhê-lo aqui.
-          </p>
-        )}
-        {selectedPaymentMethod && (
-          <p className="invoice-payment-preview">
-            {selectedPaymentMethod.instructions}
-          </p>
-        )}
-
-        {message && <p role="alert">{message}</p>}
-        {preview.isError && (
-          <p role="alert" className="invoice-error">
-            {preview.error.message}
-          </p>
-        )}
-
-        <div className="invoice-actions">
-          <Button type="submit" disabled={preview.isPending}>
-            {preview.isPending ? "Conferindo…" : "Conferir prévia"}
-          </Button>
-          {timezone && (
-            <span className="field-hint">
-              Período interpretado no fuso {timezone}.
-            </span>
-          )}
-        </div>
-      </form>
-
-      {result && (
-        <>
-          <section
-            className="invoice-preview"
-            aria-labelledby="invoice-preview-heading"
-          >
-            <div className="invoice-preview-heading">
-              <div>
-                <h2 id="invoice-preview-heading">Prévia</h2>
-                <p>
-                  {result.clientName} · {result.from} a {result.to}
-                  {companyName && ` · emitida por ${companyName}`}
-                  {` · Idioma: ${result.language === "en" ? "English" : "Português"}`}
-                </p>
-              </div>
-              <p className="invoice-preview-note">
-                Nenhum número reservado e nenhuma hora bloqueada
-                {exchangeRateLabel && ` · ${exchangeRateLabel}`}.
-              </p>
-            </div>
-
-            {result.lines.length === 0 ? (
-              <div className="settings-empty">
-                <h3>Nenhum registro elegível</h3>
-                <p>
-                  Confira o período e as exclusões abaixo. Nada será faturado
-                  enquanto não houver horas encerradas e inteiras no intervalo.
-                </p>
-              </div>
-            ) : (
-              <div className="invoice-lines">
-                {result.lines.map((line) => (
-                  <article className="invoice-line" key={line.projectId}>
-                    <header className="invoice-line-heading">
-                      <div>
-                        <h3>{line.projectName}</h3>
-                        <p>
-                          {duration(line.hoursSeconds)} ·{" "}
-                          {line.rateCents !== null && line.rateCurrency
-                            ? `${formatCents(
-                                line.rateCents,
-                                line.rateCurrency,
-                              )} por hora`
-                            : "Valores diferentes por registro"}
-                        </p>
-                      </div>
-                      <strong className="invoice-line-amount">
-                        {formatCents(line.subtotalCents, result.currency)}
-                      </strong>
-                    </header>
-                    <p className="field-hint">
-                      {line.recordIds.length === 1
-                        ? "1 registro incluído"
-                        : `${line.recordIds.length} registros incluídos`}
-                    </p>
-                    <label
-                      className="field invoice-line-description"
-                      htmlFor={`invoice-description-${line.projectId}`}
-                    >
-                      Descrição do serviço
-                      <Textarea
-                        id={`invoice-description-${line.projectId}`}
-                        className="settings-textarea"
-                        value={
-                          descriptions[line.projectId] ??
-                          line.serviceDescription
-                        }
-                        onChange={(event) =>
-                          setDescriptions((current) => ({
-                            ...current,
-                            [line.projectId]: event.target.value,
-                          }))
-                        }
-                      />
-                    </label>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            <div className="invoice-total">
-              <span>
-                {result.includedCount === 1
-                  ? "1 registro incluído"
-                  : `${result.includedCount} registros incluídos`}
-              </span>
-              <strong>{formatCents(result.totalCents, result.currency)}</strong>
-            </div>
-            <div className="invoice-actions">
-              <Button
-                type="button"
-                disabled={
-                  !form.paymentMethodId ||
-                  result.lines.length === 0 ||
-                  emission.isPending ||
-                  (!latestNumber && !validConfiguredNumber)
+      <div className="invoice-layout">
+        <form className="invoice-form card" onSubmit={submit}>
+          <h2 className="section-title">Nova fatura</h2>
+          <div className="invoice-form-grid">
+            <label className="field" htmlFor="invoice-client">
+              Cliente
+              <Select
+                id="invoice-client"
+                value={form.clientId}
+                onValueChange={(clientId) =>
+                  changeRange({ clientId, numberStart: "1" })
                 }
-                onClick={() => setConfirmIssueOpen(true)}
-              >
-                Emitir fatura
-              </Button>
-              {!form.paymentMethodId && (
-                <span className="field-hint">
-                  Escolha os dados de pagamento para emitir.
-                </span>
-              )}
+                placeholder="Escolha um cliente"
+                options={clients.map((client) => ({
+                  value: String(client.id),
+                  label: client.name,
+                }))}
+              />
+            </label>
+            <label className="field" htmlFor="invoice-currency">
+              Moeda da fatura
+              <Select
+                id="invoice-currency"
+                value={form.currency}
+                onValueChange={(value) =>
+                  changeRange({ currency: value as Form["currency"] })
+                }
+                options={currencyOptions}
+              />
+            </label>
+            <label className="field" htmlFor="invoice-language">
+              Idioma
+              <Select
+                id="invoice-language"
+                value={form.language}
+                onValueChange={(value) =>
+                  changeRange({ language: value as Form["language"] })
+                }
+                options={languageOptions}
+              />
+            </label>
+            <label className="field" htmlFor="invoice-from">
+              De
+              <Input
+                id="invoice-from"
+                type="date"
+                value={form.from}
+                max={form.to || undefined}
+                onChange={(event) => changeRange({ from: event.target.value })}
+              />
+            </label>
+            <label className="field" htmlFor="invoice-to">
+              Até
+              <Input
+                id="invoice-to"
+                type="date"
+                value={form.to}
+                min={form.from || undefined}
+                onChange={(event) => changeRange({ to: event.target.value })}
+              />
+            </label>
+            <label className="field" htmlFor="invoice-rate">
+              Cotação
+              <Input
+                id="invoice-rate"
+                inputMode="decimal"
+                placeholder="1 USD = X BRL"
+                value={form.exchangeRate}
+                onChange={(event) =>
+                  changeRange({ exchangeRate: event.target.value })
+                }
+              />
+              <span className="field-hint">
+                Obrigatória apenas quando houver valores em outra moeda.
+              </span>
+            </label>
+            <label className="field" htmlFor="invoice-payment">
+              Dados de pagamento
+              <Select
+                id="invoice-payment"
+                value={form.paymentMethodId}
+                disabled={paymentMethods.length === 0}
+                placeholder={
+                  paymentMethods.length
+                    ? "Escolha um conjunto"
+                    : "Nenhum conjunto cadastrado"
+                }
+                options={paymentMethods.map((method) => ({
+                  value: String(method.id),
+                  label: method.label,
+                }))}
+                onValueChange={(paymentMethodId) => update({ paymentMethodId })}
+              />
+            </label>
+            <label className="field" htmlFor="invoice-number-start">
+              {latestNumber ? "Próximo número" : "Número inicial da sequência"}
+              <Input
+                id="invoice-number-start"
+                type="number"
+                min={1}
+                step={1}
+                required={!latestNumber}
+                value={
+                  latestNumber ? String(latestNumber + 1) : form.numberStart
+                }
+                disabled={latestNumber > 0}
+                onChange={(event) =>
+                  update({ numberStart: event.target.value })
+                }
+              />
+              <span className="field-hint">
+                {latestNumber
+                  ? "A sequência considera faturas emitidas e canceladas."
+                  : "Defina o próximo número após sua sequência externa, se houver."}
+              </span>
+            </label>
+          </div>
+
+          {paymentMethods.length === 0 && (
+            <p className="field-hint">
+              Cadastre um conjunto de dados de pagamento em{" "}
+              <Link to="/settings">Configurações</Link> para escolhê-lo aqui.
+            </p>
+          )}
+          {selectedPaymentMethod && (
+            <p className="invoice-payment-preview">
+              {selectedPaymentMethod.instructions}
+            </p>
+          )}
+
+          {message && (
+            <p role="alert" className="form-error">
+              {message}
+            </p>
+          )}
+          {preview.isError && (
+            <p role="alert" className="form-error">
+              {preview.error.message}
+            </p>
+          )}
+
+          <div className="invoice-actions">
+            <Button type="submit" disabled={preview.isPending}>
+              {preview.isPending ? "Conferindo…" : "Conferir prévia"}
+            </Button>
+            {timezone && (
+              <span className="field-hint">
+                Período interpretado no fuso {timezone}.
+              </span>
+            )}
+          </div>
+        </form>
+
+        <div className="invoice-main">
+          {!result && (
+            <div className="invoice-placeholder card">
+              <EmptyState
+                icon="invoices"
+                title="Nenhuma prévia ainda"
+                description="Escolha o cliente e o período e use Conferir prévia para ver o que entra na fatura."
+                compact
+              />
             </div>
-          </section>
+          )}
+          {result && (
+            <>
+              <section
+                className="invoice-preview card"
+                aria-labelledby="invoice-preview-heading"
+              >
+                <div className="invoice-preview-heading">
+                  <div>
+                    <h2 id="invoice-preview-heading">Prévia</h2>
+                    <p>
+                      {result.clientName} · {result.from} a {result.to}
+                      {companyName && ` · emitida por ${companyName}`}
+                      {` · Idioma: ${result.language === "en" ? "English" : "Português"}`}
+                    </p>
+                  </div>
+                  <p className="invoice-preview-note">
+                    Nenhum número reservado e nenhuma hora bloqueada
+                    {exchangeRateLabel && ` · ${exchangeRateLabel}`}.
+                  </p>
+                </div>
+
+                {result.lines.length === 0 ? (
+                  <EmptyState
+                    icon="invoices"
+                    title="Nenhum registro elegível"
+                    description="Confira o período e as exclusões abaixo. Nada será faturado enquanto não houver horas encerradas e inteiras no intervalo."
+                    headingLevel={3}
+                    compact
+                  />
+                ) : (
+                  <div className="invoice-lines">
+                    {result.lines.map((line) => (
+                      <article className="invoice-line" key={line.projectId}>
+                        <header className="invoice-line-heading">
+                          <div>
+                            <h3>{line.projectName}</h3>
+                            <p>
+                              {duration(line.hoursSeconds)} ·{" "}
+                              {line.rateCents !== null && line.rateCurrency
+                                ? `${formatCents(
+                                    line.rateCents,
+                                    line.rateCurrency,
+                                  )} por hora`
+                                : "Valores diferentes por registro"}
+                            </p>
+                          </div>
+                          <strong className="invoice-line-amount">
+                            {formatCents(line.subtotalCents, result.currency)}
+                          </strong>
+                        </header>
+                        <p className="field-hint">
+                          {line.recordIds.length === 1
+                            ? "1 registro incluído"
+                            : `${line.recordIds.length} registros incluídos`}
+                        </p>
+                        <label
+                          className="field invoice-line-description"
+                          htmlFor={`invoice-description-${line.projectId}`}
+                        >
+                          Descrição do serviço
+                          <Textarea
+                            id={`invoice-description-${line.projectId}`}
+                            className="textarea"
+                            value={
+                              descriptions[line.projectId] ??
+                              line.serviceDescription
+                            }
+                            onChange={(event) =>
+                              setDescriptions((current) => ({
+                                ...current,
+                                [line.projectId]: event.target.value,
+                              }))
+                            }
+                          />
+                        </label>
+                      </article>
+                    ))}
+                  </div>
+                )}
+
+                <div className="invoice-total">
+                  <span>
+                    {result.includedCount === 1
+                      ? "1 registro incluído"
+                      : `${result.includedCount} registros incluídos`}
+                  </span>
+                  <strong>
+                    {formatCents(result.totalCents, result.currency)}
+                  </strong>
+                </div>
+                <div className="invoice-actions">
+                  <Button
+                    type="button"
+                    disabled={
+                      !form.paymentMethodId ||
+                      result.lines.length === 0 ||
+                      emission.isPending ||
+                      (!latestNumber && !validConfiguredNumber)
+                    }
+                    onClick={() => setConfirmIssueOpen(true)}
+                  >
+                    Emitir fatura
+                  </Button>
+                  {!form.paymentMethodId && (
+                    <span className="field-hint">
+                      Escolha os dados de pagamento para emitir.
+                    </span>
+                  )}
+                </div>
+              </section>
+
+              <section
+                className="invoice-exclusions card"
+                aria-labelledby="invoice-exclusions-heading"
+              >
+                <h2 id="invoice-exclusions-heading">
+                  Excluídos da prévia ({result.exclusions.length})
+                </h2>
+                {result.exclusions.length === 0 ? (
+                  <p className="field-hint">
+                    Todos os registros do período foram incluídos.
+                  </p>
+                ) : (
+                  <ul>
+                    {result.exclusions.map((exclusion) => (
+                      <li key={`${exclusion.recordId}-${exclusion.reason}`}>
+                        <div>
+                          <strong>{exclusion.message}</strong>
+                          <span>
+                            {exclusion.description || "Trabalho sem descrição"}
+                            {` · ${exclusion.projectName ?? "Sem projeto"}`}
+                          </span>
+                        </div>
+                        <span className="invoice-exclusion-date">
+                          {formatDate.format(exclusion.startedAt * 1000)}
+                          {exclusion.endedAt !== null &&
+                            ` até ${formatDate.format(exclusion.endedAt * 1000)}`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          )}
 
           <section
-            className="invoice-exclusions"
-            aria-labelledby="invoice-exclusions-heading"
+            className="invoice-history card"
+            aria-labelledby="invoice-history-heading"
           >
-            <h2 id="invoice-exclusions-heading">
-              Excluídos da prévia ({result.exclusions.length})
+            <h2 id="invoice-history-heading" className="section-title">
+              Faturas emitidas
             </h2>
-            {result.exclusions.length === 0 ? (
-              <p className="field-hint">
-                Todos os registros do período foram incluídos.
-              </p>
+            {invoices.data.length === 0 ? (
+              <EmptyState
+                icon="invoices"
+                title="Nenhuma fatura emitida"
+                description="As faturas emitidas aparecerão aqui."
+                headingLevel={3}
+                compact
+              />
             ) : (
-              <ul>
-                {result.exclusions.map((exclusion) => (
-                  <li key={`${exclusion.recordId}-${exclusion.reason}`}>
+              <ul className="invoice-history-list">
+                {invoices.data.map((invoice) => (
+                  <li key={invoice.id}>
                     <div>
-                      <strong>{exclusion.message}</strong>
+                      <strong>
+                        Fatura {invoice.number} ·{" "}
+                        {invoice.clientSnapshot?.name ??
+                          `Cliente #${invoice.clientId}`}
+                      </strong>
                       <span>
-                        {exclusion.description || "Trabalho sem descrição"}
-                        {` · ${exclusion.projectName ?? "Sem projeto"}`}
+                        {invoice.periodFrom && invoice.periodTo && (
+                          <>
+                            {invoice.periodFrom} a {invoice.periodTo}
+                          </>
+                        )}
                       </span>
                     </div>
-                    <span className="invoice-exclusion-date">
-                      {formatDate.format(exclusion.startedAt * 1000)}
-                      {exclusion.endedAt !== null &&
-                        ` até ${formatDate.format(exclusion.endedAt * 1000)}`}
+                    <strong className="tabular">
+                      {formatCents(invoice.totalCents, invoice.currency)}
+                    </strong>
+                    <span
+                      className={
+                        invoice.cancelledAt
+                          ? "badge badge-error"
+                          : invoice.paidAt
+                            ? "badge badge-sage"
+                            : "badge"
+                      }
+                    >
+                      {invoice.cancelledAt
+                        ? "Cancelada"
+                        : invoice.paidAt
+                          ? "Paga"
+                          : "Emitida"}
                     </span>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setSelectedInvoice(invoice)}
+                    >
+                      Ver fatura
+                    </Button>
                   </li>
                 ))}
               </ul>
             )}
           </section>
-        </>
-      )}
-
-      <section
-        className="invoice-history"
-        aria-labelledby="invoice-history-heading"
-      >
-        <h2 id="invoice-history-heading">Faturas emitidas</h2>
-        {invoices.data.length === 0 ? (
-          <p className="field-hint">As faturas emitidas aparecerão aqui.</p>
-        ) : (
-          <ul className="invoice-history-list">
-            {invoices.data.map((invoice) => (
-              <li key={invoice.id}>
-                <div>
-                  <strong>
-                    Fatura {invoice.number} ·{" "}
-                    {invoice.clientSnapshot?.name ??
-                      `Cliente #${invoice.clientId}`}
-                  </strong>
-                  <span>
-                    {invoice.periodFrom && invoice.periodTo && (
-                      <>
-                        {invoice.periodFrom} a {invoice.periodTo} ·{" "}
-                      </>
-                    )}
-                    {invoice.cancelledAt
-                      ? "Cancelada"
-                      : invoice.paidAt
-                        ? "Paga"
-                        : "Emitida"}
-                  </span>
-                </div>
-                <strong>
-                  {formatCents(invoice.totalCents, invoice.currency)}
-                </strong>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setSelectedInvoice(invoice)}
-                >
-                  Ver fatura
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        </div>
+      </div>
 
       <Dialog open={confirmIssueOpen} onOpenChange={setConfirmIssueOpen}>
         <DialogContent>
@@ -555,7 +602,7 @@ export function InvoicesPage() {
             </div>
           )}
           {emission.isError && (
-            <p role="alert" className="invoice-error">
+            <p role="alert" className="form-error">
               {emission.error.message} Confira a prévia novamente antes de
               tentar.
             </p>
@@ -589,7 +636,7 @@ export function InvoicesPage() {
         onOpenChange={(open) => !open && setSelectedInvoice(null)}
       >
         {selectedInvoice && (
-          <DialogContent className="invoice-detail-dialog">
+          <DialogContent className="dialog-wide invoice-detail-dialog">
             <DialogTitle>Fatura {selectedInvoice.number}</DialogTitle>
             <DialogDescription>
               Emitida em{" "}
