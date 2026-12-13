@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from "react";
+import { toast } from "sonner";
 import {
   useMutation,
   useQueryClient,
@@ -9,7 +10,8 @@ import { ArchiveDialog, type ArchiveTarget } from "../archive/archive-dialog";
 import { ArchiveFilter } from "../archive/archive-filter";
 import { DeleteTaskDialog } from "./delete-task-dialog";
 import { Button } from "../ui/button";
-import { TimerActionIcon } from "../ui/timer-action-icon";
+import { EchoIcon } from "../ui/icons";
+import { EmptyState } from "../ui/empty-state";
 import {
   boardQueryOptions,
   type BoardColumn,
@@ -54,6 +56,12 @@ export function BoardPage() {
     index: number;
   } | null>(null);
   const draggedTask = useRef<Task | null>(null);
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  const [moveError, setMoveError] = useState<{
+    taskId: number;
+    columnId: number;
+    position: number;
+  } | null>(null);
   const move = useServerFn(moveTask);
   const moveMutation = useMutation({
     mutationFn: (data: {
@@ -64,15 +72,18 @@ export function BoardPage() {
     onMutate: async () => {
       draggedTask.current = null;
       setDropTarget(null);
+      setDraggingId(null);
+      setMoveError(null);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: boardQueryOptions.queryKey,
       });
-      setNotice("Tarefa movida.");
+      announce("Tarefa movida.");
     },
-    onError: () => {
+    onError: (_error, variables) => {
       draggedTask.current = null;
+      setMoveError(variables);
       setNotice("Não foi possível mover a tarefa. Tente novamente.");
     },
   });
@@ -141,58 +152,128 @@ export function BoardPage() {
     setDropTarget({ columnId: column.id, index: at });
   }
 
-  function saved(message: string) {
-    setEditor(null);
+  function announce(message: string) {
     setNotice(message);
+    toast.success(message);
   }
 
+  function saved(message: string) {
+    setEditor(null);
+    announce(message);
+  }
+
+  function openTaskCreate(columnId: number, trigger: HTMLElement) {
+    returnFocus.current = trigger;
+    setEditor({ kind: "task-create", columnId });
+  }
+
+  const activeTaskId = timer.query.data?.active?.taskId ?? null;
+  const timerBusy =
+    !timer.query.data || timer.query.isError || timer.mutation.isPending;
+  const archivedCount = data.tasks.filter(
+    (task) => task.archiveBatch !== null,
+  ).length;
+
+  const newColumnButton = (
+    <Button
+      variant="outline"
+      className="board-new-column"
+      onClick={(event) => {
+        returnFocus.current = event.currentTarget;
+        setEditor({ kind: "column-create" });
+      }}
+    >
+      Nova coluna
+    </Button>
+  );
+
   return (
-    <section className="page-content board-page">
-      <h1 ref={boardHeading}>Quadro</h1>
-      <p className="settings-success" role="status">
+    <section className="board-page">
+      <header className="page-header board-header">
+        <h1 ref={boardHeading}>Quadro</h1>
+        {columns.length > 0 && (
+          <div className="page-actions">
+            <ArchiveFilter
+              label="Filtrar tarefas"
+              activeLabel="Ativas"
+              archivedLabel="Arquivadas"
+              archived={showArchived}
+              onChange={setShowArchived}
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              className="mobile-only"
+              aria-label="Gerenciar colunas"
+              onClick={(event) => {
+                returnFocus.current = event.currentTarget;
+                setEditor({ kind: "columns" });
+              }}
+            >
+              <EchoIcon name="board" size={22} />
+            </Button>
+            <Button
+              variant="outline"
+              className="desktop-only"
+              onClick={(event) => {
+                returnFocus.current = event.currentTarget;
+                setEditor({ kind: "columns" });
+              }}
+            >
+              Gerenciar colunas
+            </Button>
+            {!showArchived && (
+              <span className="desktop-only">{newColumnButton}</span>
+            )}
+            {!showArchived && (
+              <Button
+                onClick={(event) =>
+                  openTaskCreate(
+                    columns[activeMobileIndex]?.id ?? columns[0].id,
+                    event.currentTarget,
+                  )
+                }
+              >
+                <span className="desktop-only">Nova tarefa</span>
+                <span className="mobile-only">Nova</span>
+              </Button>
+            )}
+          </div>
+        )}
+      </header>
+      <p className="visually-hidden" role="status">
         {notice}
       </p>
-      <div className="board-toolbar">
-        <p className="settings-intro">
-          Organize as tarefas em colunas e acompanhe o trabalho em andamento.
-        </p>
-        <div className="board-toolbar-actions">
-          <Button
-            onClick={(event) => {
-              returnFocus.current = event.currentTarget;
-              setEditor({ kind: "column-create" });
-            }}
-          >
-            Nova coluna
-          </Button>
-          <Button
-            variant="outline"
-            onClick={(event) => {
-              returnFocus.current = event.currentTarget;
-              setEditor({ kind: "columns" });
-            }}
-          >
-            Gerenciar colunas
-          </Button>
-          <ArchiveFilter
-            id="board-task-status"
-            label="Filtrar tarefas"
-            activeLabel="Ativas"
-            archivedLabel="Arquivadas"
-            archived={showArchived}
-            onChange={setShowArchived}
-          />
-        </div>
-      </div>
       {columns.length === 0 ? (
-        <div className="settings-empty">
-          <h3>Nenhuma coluna no quadro</h3>
-          <p>Crie uma coluna para adicionar a primeira tarefa.</p>
+        <div className="board-first-use">
+          <div className="card">
+            <EmptyState
+              icon="board"
+              title="Nenhuma coluna no quadro"
+              description="Crie uma coluna para adicionar a primeira tarefa. Sugestão: A fazer, Fazendo e Feito."
+              actions={
+                <Button
+                  onClick={(event) => {
+                    returnFocus.current = event.currentTarget;
+                    setEditor({ kind: "column-create" });
+                  }}
+                >
+                  Nova coluna
+                </Button>
+              }
+            />
+          </div>
         </div>
+      ) : showArchived && archivedCount === 0 ? (
+        <EmptyState
+          icon="board"
+          title="Nenhuma tarefa arquivada"
+          description="Tarefas arquivadas aparecem aqui e podem ser restauradas."
+        />
       ) : (
         <>
           <div
-            className="board-switcher"
+            className="segmented segmented-block segmented-large board-switcher"
             role="group"
             aria-label="Coluna visível no celular"
           >
@@ -203,160 +284,226 @@ export function BoardPage() {
                 aria-pressed={index === activeMobileIndex}
                 onClick={() => setActiveIndex(index)}
               >
-                {column.name}
+                <span className="board-switcher-name">{column.name}</span>
+                <span className="board-switcher-count">
+                  {(tasksByColumn.get(column.id) ?? []).length}
+                </span>
               </button>
             ))}
           </div>
-          <ul className="board-columns" aria-label="Colunas do quadro">
-            {columns.map((column, index) => {
-              const tasks = tasksByColumn.get(column.id) ?? [];
-              return (
-                <li
-                  key={column.id}
-                  className={[
-                    "board-column",
-                    index === activeMobileIndex ? "is-active" : "",
-                    dropTarget?.columnId === column.id ? "is-drop-target" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  onDragOver={(event) => handleColumnDragOver(column, event)}
-                  onDragLeave={(event) => {
-                    if (
-                      dropTarget?.columnId === column.id &&
-                      !event.currentTarget.contains(event.relatedTarget as Node)
-                    )
-                      setDropTarget(null);
-                  }}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    void dropTaskOnColumn(column);
-                  }}
-                >
-                  <header className="board-column-header">
-                    <h2>{column.name}</h2>
-                    <span className="board-column-count">{tasks.length}</span>
-                  </header>
-                  <ul
-                    className="board-task-list"
-                    aria-label={`Tarefas em ${column.name}`}
+          <div className="board-scroller">
+            <ul className="board-columns" aria-label="Colunas do quadro">
+              {columns.map((column, index) => {
+                const tasks = tasksByColumn.get(column.id) ?? [];
+                const dropping = dropTarget?.columnId === column.id;
+                return (
+                  <li
+                    key={column.id}
+                    className={[
+                      "board-column",
+                      index === activeMobileIndex ? "is-active" : "",
+                      dropping ? "is-drop-target" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    onDragOver={(event) => handleColumnDragOver(column, event)}
+                    onDragLeave={(event) => {
+                      if (
+                        dropping &&
+                        !event.currentTarget.contains(
+                          event.relatedTarget as Node,
+                        )
+                      )
+                        setDropTarget(null);
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      void dropTaskOnColumn(column);
+                    }}
                   >
-                    {dropTarget?.columnId === column.id && (
-                      <li
-                        className="board-drop-spot"
-                        aria-hidden="true"
-                        data-drop-at={dropTarget.index}
-                      />
-                    )}
-                    {tasks.length === 0 &&
-                      dropTarget?.columnId !== column.id && (
+                    <header className="board-column-header">
+                      <h2>{column.name}</h2>
+                      <span className="board-column-count">{tasks.length}</span>
+                    </header>
+                    <ul
+                      className="board-task-list"
+                      aria-label={`Tarefas em ${column.name}`}
+                    >
+                      {tasks.length === 0 && !dropping && (
                         <li className="board-column-empty">Sem tarefas.</li>
                       )}
-                    {tasks.map((task) => (
-                      <li
-                        key={task.id}
-                        className="board-card-wrap"
-                        data-task-card
-                        data-running={
-                          timer.query.data?.active?.taskId === task.id
-                        }
-                        draggable={!showArchived}
-                        onDragStart={(event) => {
-                          draggedTask.current = task;
-                          event.dataTransfer.effectAllowed = "move";
-                          event.dataTransfer.setData(
-                            "text/plain",
-                            String(task.id),
-                          );
-                        }}
-                        onDragEnd={() => {
-                          draggedTask.current = null;
-                          setDropTarget(null);
-                        }}
-                      >
-                        <button
-                          type="button"
-                          className="board-card"
-                          aria-label={task.title}
-                          onClick={(event) => {
-                            returnFocus.current = event.currentTarget;
-                            setEditor({ kind: "task-details", task });
-                          }}
-                        >
-                          <span className="board-card-title">{task.title}</span>
-                          {task.description && (
-                            <span className="board-card-description">
-                              {task.description}
-                            </span>
-                          )}
-                          {task.projectId != null && (
-                            <span className="board-card-meta">
-                              <span className="board-card-project">
-                                {projectNames.get(task.projectId) ?? ""}
-                              </span>
-                            </span>
-                          )}
-                        </button>
-                        <div className="board-card-timer">
-                          <span aria-label={`Horas de ${task.title}`}>
-                            {duration(taskSeconds.get(task.id) ?? 0)}
-                          </span>
-                          {!showArchived && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="board-card-timer-action"
-                              title={
-                                timer.query.data?.active?.taskId === task.id
-                                  ? "Parar"
-                                  : "Iniciar"
-                              }
-                              aria-label={`${timer.query.data?.active?.taskId === task.id ? "Parar" : "Iniciar"} ${task.title}`}
-                              disabled={
-                                !timer.query.data ||
-                                timer.query.isError ||
-                                timer.mutation.isPending
-                              }
-                              onClick={() =>
-                                timer.mutation.mutate(
-                                  timer.query.data?.active?.taskId === task.id
-                                    ? { action: "stop" }
-                                    : { action: "start", taskId: task.id },
-                                )
-                              }
+                      {tasks.map((task, taskIndex) => {
+                        const running = activeTaskId === task.id;
+                        const archived = task.archiveBatch !== null;
+                        const failed = moveError?.taskId === task.id;
+                        const project =
+                          task.projectId != null
+                            ? (projectNames.get(task.projectId) ?? null)
+                            : null;
+                        return [
+                          dropping && dropTarget.index === taskIndex && (
+                            <li
+                              key={`drop-${task.id}`}
+                              className="board-drop-spot"
+                              aria-hidden="true"
+                            />
+                          ),
+                          <li
+                            key={task.id}
+                            className="board-card-wrap"
+                            data-task-card
+                            data-running={running}
+                            data-archived={archived || undefined}
+                            data-dragging={draggingId === task.id || undefined}
+                            data-failed={failed || undefined}
+                            draggable={!showArchived}
+                            onDragStart={(event) => {
+                              draggedTask.current = task;
+                              setDraggingId(task.id);
+                              setMoveError(null);
+                              event.dataTransfer.effectAllowed = "move";
+                              event.dataTransfer.setData(
+                                "text/plain",
+                                String(task.id),
+                              );
+                            }}
+                            onDragEnd={() => {
+                              draggedTask.current = null;
+                              setDraggingId(null);
+                              setDropTarget(null);
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="board-card"
+                              aria-label={task.title}
+                              onClick={(event) => {
+                                returnFocus.current = event.currentTarget;
+                                setEditor({ kind: "task-details", task });
+                              }}
                             >
-                              <TimerActionIcon
-                                running={
-                                  timer.query.data?.active?.taskId === task.id
-                                }
-                              />
-                            </Button>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {!showArchived && (
-                    <footer className="board-column-footer">
+                              <span className="board-card-top">
+                                <span className="board-card-title">
+                                  {task.title}
+                                </span>
+                                {!showArchived && (
+                                  <EchoIcon
+                                    name="drag-handle"
+                                    size={16}
+                                    className="board-card-grip"
+                                  />
+                                )}
+                              </span>
+                              {task.description && (
+                                <span className="board-card-description">
+                                  {task.description}
+                                </span>
+                              )}
+                            </button>
+                            <div className="board-card-meta">
+                              {running && (
+                                <span
+                                  className="timer-dot board-card-dot"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span
+                                className="board-card-project"
+                                data-empty={!project || undefined}
+                              >
+                                {archived
+                                  ? `${project ?? "Sem projeto"} · arquivada`
+                                  : (project ?? "Sem projeto")}
+                              </span>
+                              <span
+                                className="board-card-time"
+                                aria-label={`Horas de ${task.title}`}
+                              >
+                                {duration(taskSeconds.get(task.id) ?? 0)}
+                              </span>
+                              {archived ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={(event) => {
+                                    returnFocus.current = event.currentTarget;
+                                    setArchiveTarget({
+                                      kind: "task",
+                                      id: task.id,
+                                      version: task.version,
+                                      name: task.title,
+                                      action: "restore",
+                                    });
+                                  }}
+                                >
+                                  Restaurar
+                                </Button>
+                              ) : (
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className="board-card-timer-action"
+                                  title={running ? "Parar" : "Iniciar"}
+                                  aria-label={`${running ? "Parar" : "Iniciar"} ${task.title}`}
+                                  disabled={timerBusy}
+                                  onClick={() =>
+                                    timer.mutation.mutate(
+                                      running
+                                        ? { action: "stop" }
+                                        : { action: "start", taskId: task.id },
+                                    )
+                                  }
+                                >
+                                  <EchoIcon
+                                    name={running ? "stop" : "play"}
+                                    size={18}
+                                  />
+                                </Button>
+                              )}
+                            </div>
+                            {failed && (
+                              <div className="board-card-error" role="alert">
+                                <p>Não foi possível mover a tarefa.</p>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={moveMutation.isPending}
+                                  onClick={() =>
+                                    void moveMutation.mutateAsync(moveError)
+                                  }
+                                >
+                                  Tentar de novo
+                                </Button>
+                              </div>
+                            )}
+                          </li>,
+                        ];
+                      })}
+                      {dropping && dropTarget.index >= tasks.length && (
+                        <li className="board-drop-spot" aria-hidden="true" />
+                      )}
+                    </ul>
+                    {!showArchived && (
                       <button
                         type="button"
                         className="board-column-add"
-                        onClick={(event) => {
-                          returnFocus.current = event.currentTarget;
-                          setEditor({
-                            kind: "task-create",
-                            columnId: column.id,
-                          });
-                        }}
+                        onClick={(event) =>
+                          openTaskCreate(column.id, event.currentTarget)
+                        }
                       >
-                        + Tarefa
+                        + Adicionar tarefa
                       </button>
-                    </footer>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          {!showArchived && (
+            <div className="mobile-only board-mobile-new-column">
+              {newColumnButton}
+            </div>
+          )}
         </>
       )}
       {editor?.kind === "column-create" && (
@@ -379,7 +526,7 @@ export function BoardPage() {
             )
           }
           onCancel={() => setEditor(null)}
-          onNotice={setNotice}
+          onNotice={announce}
         />
       )}
       {editor?.kind === "task-create" && (
@@ -405,6 +552,17 @@ export function BoardPage() {
               ? (projectNames.get(editor.task.projectId) ?? "Sem projeto")
               : "Sem projeto"
           }
+          seconds={taskSeconds.get(editor.task.id) ?? 0}
+          running={activeTaskId === editor.task.id}
+          timerBusy={timerBusy}
+          onTimer={() => {
+            timer.mutation.mutate(
+              activeTaskId === editor.task.id
+                ? { action: "stop" }
+                : { action: "start", taskId: editor.task.id },
+            );
+            setEditor(null);
+          }}
           onCancel={() => setEditor(null)}
           onEdit={() => setEditor({ kind: "task-edit", task: editor.task })}
           onMove={() => setEditor({ kind: "task-move", task: editor.task })}

@@ -2,6 +2,8 @@ import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "../ui/button";
+import { EchoIcon } from "../ui/icons";
+import { duration } from "../../lib/timer-input";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import {
@@ -98,7 +100,7 @@ export function ColumnCreateForm({
           As colunas organizam as tarefas do quadro.
         </DialogDescription>
         <form
-          className="settings-dialog-form"
+          className="dialog-form"
           noValidate
           aria-label="Nova coluna"
           ref={draftRef}
@@ -124,7 +126,7 @@ export function ColumnCreateForm({
             });
           }}
         >
-          <fieldset className="directory-fields" disabled={mutation.isPending}>
+          <fieldset className="dialog-fields" disabled={mutation.isPending}>
             <Field
               label="Nome da coluna"
               id="board-column-name"
@@ -147,7 +149,7 @@ export function ColumnCreateForm({
             </Field>
           </fieldset>
           {mutation.error && (
-            <p className="settings-error" role="alert">
+            <p className="form-error" role="alert">
               {mutation.error.message ||
                 "Não foi possível salvar. Confira sua conexão e tente novamente."}
             </p>
@@ -178,6 +180,10 @@ export function TaskDetailsDialog({
   task,
   columnName,
   projectName,
+  seconds,
+  running,
+  timerBusy,
+  onTimer,
   onCancel,
   onEdit,
   onMove,
@@ -190,11 +196,16 @@ export function TaskDetailsDialog({
   task: Task;
   columnName: string;
   projectName: string;
+  seconds: number;
+  running: boolean;
+  timerBusy: boolean;
+  onTimer: () => void;
   onEdit: () => void;
   onMove: () => void;
   onArchive: () => void;
   onDelete: () => void;
 }) {
+  const archived = task.archiveBatch !== null;
   return (
     <Dialog
       open
@@ -203,8 +214,21 @@ export function TaskDetailsDialog({
       }}
     >
       <DialogContent className="task-details-dialog" finalFocus={returnFocus}>
-        <DialogTitle>{task.title}</DialogTitle>
-        <DialogDescription>Detalhes da tarefa</DialogDescription>
+        <div className="task-details-head">
+          <DialogTitle>{task.title}</DialogTitle>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="dialog-close"
+            aria-label="Fechar"
+            onClick={onCancel}
+          >
+            <span aria-hidden="true">×</span>
+          </Button>
+        </div>
+        <DialogDescription className="visually-hidden">
+          Detalhes da tarefa
+        </DialogDescription>
         <dl className="task-detail-meta">
           <div>
             <dt>Coluna</dt>
@@ -214,31 +238,50 @@ export function TaskDetailsDialog({
             <dt>Projeto</dt>
             <dd>{projectName}</dd>
           </div>
+          <div>
+            <dt>Tempo</dt>
+            <dd className="tabular">{duration(seconds)}</dd>
+          </div>
         </dl>
         <section className="task-detail-description">
           <h3>Descrição</h3>
-          <p>{task.description?.trim() || "Sem descrição cadastrada."}</p>
+          <p data-empty={!task.description?.trim() || undefined}>
+            {task.description?.trim() || "Sem descrição cadastrada."}
+          </p>
         </section>
+        {!archived && (
+          <Button
+            variant={running ? "danger" : "default"}
+            className="button-block"
+            disabled={timerBusy}
+            onClick={onTimer}
+          >
+            {running ? "Parar cronômetro" : "Iniciar cronômetro"}
+          </Button>
+        )}
         <div className="task-details-actions">
-          {task.archiveBatch === null && (
+          {!archived && (
             <>
+              <Button variant="outline" onClick={onEdit}>
+                Editar tarefa
+              </Button>
               <Button variant="outline" onClick={onMove}>
                 Mover
-              </Button>
-              <Button onClick={onEdit}>Editar tarefa</Button>
-              <Button variant="destructive" onClick={onDelete}>
-                Excluir tarefa
               </Button>
             </>
           )}
           <Button variant="outline" onClick={onArchive}>
-            {task.archiveBatch === null
-              ? "Arquivar tarefa"
-              : "Restaurar tarefa"}
+            {archived ? "Restaurar tarefa" : "Arquivar tarefa"}
           </Button>
-          <Button variant="ghost" onClick={onCancel}>
-            Fechar
-          </Button>
+          {!archived && (
+            <Button
+              variant="destructive"
+              className="task-details-delete"
+              onClick={onDelete}
+            >
+              Excluir tarefa
+            </Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>
@@ -332,7 +375,7 @@ export function TaskForm({
           O título é obrigatório. A descrição e o Projeto são opcionais.
         </DialogDescription>
         <form
-          className="settings-dialog-form"
+          className="dialog-form"
           noValidate
           aria-label={task ? "Editar tarefa" : "Nova tarefa"}
           ref={draftRef}
@@ -364,7 +407,7 @@ export function TaskForm({
           }}
         >
           <fieldset
-            className="directory-fields"
+            className="dialog-fields"
             disabled={mutation.isPending || refreshing}
           >
             <Field label="Título" id="board-task-title" required error={error}>
@@ -389,7 +432,7 @@ export function TaskForm({
               <textarea
                 id="board-task-description"
                 name="description"
-                className="input settings-textarea"
+                className="input textarea"
                 rows={3}
                 value={values.description}
                 onChange={(event) =>
@@ -428,7 +471,7 @@ export function TaskForm({
             )}
           </fieldset>
           {dialogError && (
-            <p className="settings-error" role="alert">
+            <p className="form-error" role="alert">
               {dialogError || connectionFallback}
             </p>
           )}
@@ -511,7 +554,7 @@ export function TaskMoveDialog({
           Escolha a coluna e a posição da tarefa “{task.title}”.
         </DialogDescription>
         <form
-          className="settings-dialog-form"
+          className="dialog-form"
           noValidate
           aria-label="Mover tarefa"
           onSubmit={(event) => {
@@ -519,7 +562,7 @@ export function TaskMoveDialog({
             void mutation.mutateAsync({ taskId: task.id, columnId, position });
           }}
         >
-          <fieldset className="directory-fields" disabled={mutation.isPending}>
+          <fieldset className="dialog-fields" disabled={mutation.isPending}>
             <Field label="Coluna" id="board-move-column">
               <Select
                 id="board-move-column"
@@ -544,7 +587,7 @@ export function TaskMoveDialog({
             </Field>
           </fieldset>
           {mutation.error && (
-            <p className="settings-error" role="alert">
+            <p className="form-error" role="alert">
               {mutation.error.message ||
                 "Não foi possível mover. Confira sua conexão e tente novamente."}
             </p>
@@ -772,12 +815,7 @@ export function ColumnManagerDialog({
                     }
                   }}
                 >
-                  <img
-                    src="/icons/drag-handle.svg"
-                    alt=""
-                    width="16"
-                    height="20"
-                  />
+                  <EchoIcon name="drag-handle" size={20} />
                 </button>
                 <Input
                   className="column-manager-name"
@@ -810,7 +848,7 @@ export function ColumnManagerDialog({
                     disabled={Boolean(occupied) || busy}
                     onClick={() => void removeConfirmed(column)}
                   >
-                    <img src="/icons/trash.svg" alt="" width="28" height="28" />
+                    <EchoIcon name="trash" size={22} />
                   </button>
                 </span>
               </li>
@@ -821,7 +859,7 @@ export function ColumnManagerDialog({
           Arraste para reordenar. Pelo teclado, use as setas no indicador.
         </p>
         {error && (
-          <p className="settings-error" role="alert">
+          <p className="form-error" role="alert">
             {error}
           </p>
         )}

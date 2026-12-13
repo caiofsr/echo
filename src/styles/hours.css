@@ -1,0 +1,211 @@
+/* Horas: filters, period summary and records grouped by day. */
+
+.hours-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+.hours-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.hours-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg) var(--space-2xl);
+}
+.hours-summary dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg) var(--space-3xl);
+  margin: 0;
+}
+.hours-summary dt,
+.hours-day-head h2 {
+  color: var(--subtle);
+  font-size: 0.75rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hours-summary dd {
+  margin: var(--space-2xs) 0 0;
+  font-size: 1.75rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+}
+.timesheet-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.timesheet-task-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 2.75rem;
+  margin-right: var(--space-sm);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.hours-days {
+  gap: var(--space-2xl);
+}
+.hours-day {
+  display: grid;
+  gap: var(--space-sm);
+}
+.hours-day-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-inline: var(--space-sm);
+  color: var(--subtle);
+  font-size: 0.78rem;
+  font-weight: var(--weight-semibold);
+}
+.hours-records.card {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2xs);
+}
+.hours-record {
+  min-width: 0;
+  border-radius: var(--radius-lg);
+}
+.hours-record[data-slot="accordion-item"] {
+  border: 0;
+}
+.hours-record[data-running] {
+  background: var(--running);
+}
+.hours-record-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.625rem var(--space-sm) 0.625rem 0.875rem;
+  border-radius: var(--radius-lg);
+  font: inherit;
+  text-align: left;
+}
+button.hours-record-summary:hover {
+  background: var(--nav-hover);
+}
+button.hours-record-summary[aria-expanded="true"] {
+  background: var(--raised);
+}
+.hours-record-time {
+  flex-shrink: 0;
+  width: 6rem;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  font-weight: var(--weight-medium);
+}
+.hours-record-details {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.1875rem;
+}
+.hours-record-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.hours-record-title strong {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.906rem;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hours-record-details > span:not(.hours-record-title) {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hours-record-details > span[data-empty] {
+  color: var(--subtle);
+}
+.hours-record-details > .hours-record-extra {
+  color: var(--subtle);
+}
+.hours-duration {
+  flex-shrink: 0;
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+}
+.hours-record[data-running] .hours-duration {
+  color: var(--primary);
+  font-size: 0.84rem;
+}
+.hours-record-editor:not([hidden]) {
+  margin: var(--space-2xs) 0 var(--space-sm);
+  padding: var(--space-lg);
+  border-top: 1px solid var(--divider);
+}
+.hours-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hours-invoice-lock {
+  flex-shrink: 0;
+  max-width: 11rem;
+  color: var(--subtle);
+  font-size: 0.75rem;
+  text-align: right;
+}
+.hours-loading {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+@media (max-width: 767px) {
+  .hours-page {
+    gap: var(--space-lg);
+  }
+  .hours-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hours-summary dd {
+    font-size: 1.5rem;
+  }
+  .hours-record-time {
+    display: none;
+  }
+  .hours-record-summary {
+    gap: var(--space-sm);
+    padding-left: var(--space-md);
+  }
+  .hours-invoice-lock,
+  .hours-record-title .badge {
+    display: none;
+  }
+  .hours-summary dl {
+    gap: var(--space-md) var(--space-2xl);
+  }
+  .timesheet-export {
+    width: 100%;
+  }
+  .timesheet-task-option {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .timesheet-export .button {
+    flex: 1;
+  }
+}

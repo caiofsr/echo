@@ -28,7 +28,50 @@ import {
 } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
+import { EmptyState } from "../ui/empty-state";
 import { HoursRecordForm } from "./hours-record-form";
+
+type DayGroup<T> = {
+  key: string;
+  label: string;
+  seconds: number;
+  records: T[];
+};
+
+/** Groups records by their local day, newest first, keeping the given order. */
+function groupByDay<T extends { startedAt: number; endedAt: number | null }>(
+  records: readonly T[],
+  timezone: string,
+  now: number,
+) {
+  const keyFormat = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: timezone,
+    dateStyle: "short",
+  });
+  const labelFormat = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: timezone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  const today = keyFormat.format(now * 1000);
+  const yesterday = keyFormat.format((now - 86400) * 1000);
+  const groups: DayGroup<T>[] = [];
+  for (const record of records) {
+    const key = keyFormat.format(record.startedAt * 1000);
+    let group = groups.find((item) => item.key === key);
+    if (!group) {
+      const date = labelFormat.format(record.startedAt * 1000).replace(".", "");
+      const prefix =
+        key === today ? "Hoje · " : key === yesterday ? "Ontem · " : "";
+      group = { key, label: prefix + date, seconds: 0, records: [] };
+      groups.push(group);
+    }
+    group.records.push(record);
+    group.seconds += (record.endedAt ?? now) - record.startedAt;
+  }
+  return groups;
+}
 
 export function HoursPage() {
   const timer = useQuery(timerQueryOptions);
@@ -120,6 +163,27 @@ export function HoursPage() {
     }
   }
 
+  const timeFormat = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const now = timer.data?.serverNow ?? 0;
+  const totals = records.reduce(
+    (sum, record) => {
+      const seconds = (record.endedAt ?? now) - record.startedAt;
+      sum.all += seconds;
+      if (record.taskId !== null) sum.task += seconds;
+      else sum.free += seconds;
+      return sum;
+    },
+    { all: 0, task: 0, free: 0 },
+  );
+  const groups = timezone ? groupByDay(records, timezone, now) : [];
+  const filtered = Boolean(
+    filters.from || filters.to || filters.client || filters.project,
+  );
+
   function recordSummary(record: HoursRecord) {
     const value = new Intl.NumberFormat("pt-BR", {
       style: "currency",
@@ -128,36 +192,88 @@ export function HoursPage() {
     const clientName = directory.data?.clients.find(
       ({ id }) => id === record.clientId,
     )?.name;
+    const running = record.endedAt === null;
     return (
       <>
+        <span className="hours-record-time tabular">
+          {timeFormat.format(record.startedAt * 1000)}–
+          {running ? "agora" : timeFormat.format(record.endedAt! * 1000)}
+        </span>
         <span className="hours-record-details">
-          <strong>
-            {record.description || record.taskTitle || "Trabalho livre"}
-          </strong>
-          <span>
+          <span className="hours-record-title">
+            <strong>
+              {record.description || record.taskTitle || "Trabalho livre"}
+            </strong>
+            {running && <span className="badge badge-sage">Em andamento</span>}
+          </span>
+          <span data-empty={!record.projectName || undefined}>
             {record.projectName ?? "Sem projeto"}
             {clientName && ` · ${clientName}`}
             {record.taskTitle && record.description && ` · ${record.taskTitle}`}
           </span>
-          <span>
+          <span className="hours-record-extra">
             {format.format(record.startedAt * 1000)}
             {record.endedAt !== null &&
               ` até ${format.format(record.endedAt * 1000)}`}
+            {" · "}
+            <span>{value} / hora</span>
           </span>
-          <span>{value} / hora</span>
         </span>
-        <strong className="hours-duration">
-          {record.endedAt === null
+        <strong className="hours-duration tabular">
+          {running
             ? "Em andamento"
-            : duration(record.endedAt - record.startedAt)}
+            : duration(record.endedAt! - record.startedAt)}
         </strong>
       </>
     );
   }
 
+  function recordItem(record: HoursRecord) {
+    return record.endedAt === null || record.isInvoiced ? (
+      <article
+        key={record.id}
+        className="hours-record hours-record-summary"
+        data-running={record.endedAt === null || undefined}
+      >
+        {recordSummary(record)}
+        {record.isInvoiced && (
+          <span className="hours-invoice-lock">
+            Vinculado a uma fatura válida · edição bloqueada
+          </span>
+        )}
+      </article>
+    ) : (
+      <AccordionItem className="hours-record" key={record.id} value={record.id}>
+        <AccordionTrigger
+          id={`hours-record-${record.id}`}
+          className="hours-record-summary"
+          disabled={!formProps}
+        >
+          {recordSummary(record)}
+        </AccordionTrigger>
+        <AccordionContent className="hours-record-editor">
+          {formProps && expanded.includes(record.id) && (
+            <HoursRecordForm
+              {...formProps}
+              record={record}
+              onClose={() => {
+                setExpanded([]);
+                document
+                  .querySelector<HTMLButtonElement>(
+                    `#hours-record-${record.id}`,
+                  )
+                  ?.focus();
+              }}
+            />
+          )}
+        </AccordionContent>
+      </AccordionItem>
+    );
+  }
+
   return (
-    <section className="page-content">
-      <div className="hours-heading">
+    <section className="hours-page">
+      <header className="page-header">
         <h1>Horas</h1>
         <Dialog open={manualOpen} onOpenChange={setManualOpen}>
           <DialogTrigger render={<Button disabled={!formProps} />}>
@@ -176,10 +292,10 @@ export function HoursPage() {
             </DialogContent>
           )}
         </Dialog>
-      </div>
+      </header>
       <div className="hours-filters" role="group" aria-label="Filtros de horas">
         <label className="field" htmlFor="hours-from">
-          De
+          <span className="field-label">De</span>
           <Input
             id="hours-from"
             type="date"
@@ -191,7 +307,7 @@ export function HoursPage() {
           />
         </label>
         <label className="field" htmlFor="hours-to">
-          Até
+          <span className="field-label">Até</span>
           <Input
             id="hours-to"
             type="date"
@@ -203,7 +319,7 @@ export function HoursPage() {
           />
         </label>
         <label className="field" htmlFor="hours-client">
-          Cliente
+          <span className="field-label">Cliente</span>
           <Select
             id="hours-client"
             value={filters.client}
@@ -221,7 +337,7 @@ export function HoursPage() {
           />
         </label>
         <label className="field" htmlFor="hours-project">
-          Projeto
+          <span className="field-label">Projeto</span>
           <Select
             id="hours-project"
             value={filters.project}
@@ -237,99 +353,119 @@ export function HoursPage() {
           />
         </label>
       </div>
-      <section className="timesheet-export" aria-label="Exportar timesheet">
-        <label className="timesheet-task-option">
-          <Checkbox
-            checked={includeTask}
-            onCheckedChange={(checked) => setIncludeTask(checked)}
-          />
-          Incluir Tarefa
-        </label>
-        <div className="timesheet-export-actions">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!timesheetRows.length || !timezone}
-            onClick={exportCsv}
-          >
-            Baixar CSV
-          </Button>
-          <Button
-            type="button"
-            disabled={!timesheetRows.length || !timezone || exportingPdf}
-            onClick={exportPdf}
-          >
-            {exportingPdf ? "Gerando PDF…" : "Baixar PDF"}
-          </Button>
-        </div>
-      </section>
       {(timer.isError || directory.isError || board.isError) && (
-        <p role="alert">
+        <p className="banner banner-error" role="alert">
           Não foi possível atualizar os dados de horas. Confira sua conexão.
         </p>
       )}
-      {!timer.data && !timer.isError && <p>Carregando registros…</p>}
-      {timer.data && records.length === 0 && (
-        <div className="settings-empty">
-          <h2>
-            {timer.data.records.length
-              ? "Nenhum registro para estes filtros"
-              : "Nenhum período registrado"}
-          </h2>
+      {!timer.data && !timer.isError && (
+        <div className="hours-loading" aria-busy="true">
+          <p className="visually-hidden">Carregando registros…</p>
+          <div className="skeleton" style={{ height: "5.5rem" }} />
+          <div className="skeleton" style={{ height: "12rem" }} />
         </div>
       )}
+      {timer.data && records.length === 0 && (
+        <EmptyState
+          icon="hours"
+          title={
+            timer.data.records.length
+              ? "Nenhum registro para estes filtros"
+              : "Nenhum período registrado"
+          }
+          description={
+            timer.data.records.length
+              ? "Ajuste o período, o cliente ou o projeto."
+              : "Inicie o cronômetro ou registre um período manualmente."
+          }
+          actions={
+            filtered ? (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setFilters({ from: "", to: "", client: "", project: "" })
+                }
+              >
+                Limpar filtros
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
       {records.length > 0 && (
-        <Accordion
-          className="hours-records"
-          value={expanded}
-          onValueChange={(value) => setExpanded(value)}
-        >
-          {records.map((record) =>
-            record.endedAt === null || record.isInvoiced ? (
-              <article
-                key={record.id}
-                className="hours-record hours-record-summary"
+        <>
+          <section
+            className="hours-summary card"
+            aria-label="Resumo do período"
+          >
+            <dl>
+              <div>
+                <dt>Total no período</dt>
+                <dd className="tabular">{duration(totals.all)}</dd>
+              </div>
+              <div>
+                <dt>Com tarefa</dt>
+                <dd className="tabular">{duration(totals.task)}</dd>
+              </div>
+              <div>
+                <dt>Trabalho livre</dt>
+                <dd className="tabular">{duration(totals.free)}</dd>
+              </div>
+            </dl>
+            <div
+              className="timesheet-export"
+              aria-label="Exportar timesheet"
+              role="group"
+            >
+              <label className="timesheet-task-option">
+                <Checkbox
+                  checked={includeTask}
+                  onCheckedChange={(checked) => setIncludeTask(checked)}
+                />
+                Incluir Tarefa
+              </label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!timesheetRows.length || !timezone}
+                onClick={exportCsv}
               >
-                {recordSummary(record)}
-                {record.isInvoiced && (
-                  <span className="hours-invoice-lock">
-                    Vinculado a uma fatura válida · edição bloqueada
-                  </span>
-                )}
-              </article>
-            ) : (
-              <AccordionItem
-                className="hours-record"
-                key={record.id}
-                value={record.id}
+                Baixar CSV
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!timesheetRows.length || !timezone || exportingPdf}
+                onClick={exportPdf}
               >
-                <AccordionTrigger
-                  id={`hours-record-${record.id}`}
-                  className="hours-record-summary"
-                  disabled={!formProps}
-                >
-                  {recordSummary(record)}
-                </AccordionTrigger>
-                <AccordionContent className="hours-record-editor">
-                  {formProps && expanded.includes(record.id) && (
-                    <HoursRecordForm
-                      {...formProps}
-                      record={record}
-                      onClose={() => {
-                        setExpanded([]);
-                        document
-                          .querySelector<HTMLButtonElement>(
-                            `#hours-record-${record.id}`,
-                          )
-                          ?.focus();
-                      }}
-                    />
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-            ),
-          )}
-        </Accordion>
+                {exportingPdf ? "Gerando PDF…" : "Baixar PDF"}
+              </Button>
+            </div>
+          </section>
+          <Accordion
+            className="hours-days"
+            value={expanded}
+            onValueChange={(value) => setExpanded(value)}
+          >
+            {groups.map((group) => (
+              <section
+                key={group.key}
+                className="hours-day"
+                aria-labelledby={`hours-day-${group.key}`}
+              >
+                <header className="hours-day-head">
+                  <h2 id={`hours-day-${group.key}`}>{group.label}</h2>
+                  <span className="tabular">{duration(group.seconds)}</span>
+                </header>
+                <div className="hours-records card">
+                  {group.records.map(recordItem)}
+                </div>
+              </section>
+            ))}
+          </Accordion>
+        </>
       )}
     </section>
   );

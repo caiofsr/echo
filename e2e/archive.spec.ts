@@ -33,7 +33,7 @@ test("confirma o período ao arquivar um Cliente e restaura o trabalho pelo filt
   await page.getByRole("button", { name: "Nova coluna" }).click();
   await dialog.getByLabel("Nome da coluna").fill("Em andamento");
   await save();
-  await page.getByRole("button", { name: "+ Tarefa" }).click();
+  await page.getByRole("button", { name: "Adicionar tarefa" }).click();
   await dialog.getByLabel("Título").fill("Revisar catálogo");
   await dialog.getByRole("combobox", { name: "Projeto" }).click();
   await page.getByRole("option", { name: "Catálogo" }).click();
@@ -69,8 +69,10 @@ test("confirma o período ao arquivar um Cliente e restaura o trabalho pelo filt
     exact: true,
   });
   await expect(task).toHaveCount(0);
-  await page.getByRole("combobox", { name: "Filtrar tarefas" }).click();
-  await page.getByRole("option", { name: "Arquivadas" }).click();
+  await page
+    .getByRole("group", { name: "Filtrar tarefas" })
+    .getByRole("button", { name: "Arquivadas" })
+    .click();
   await expect(task).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Iniciar Revisar catálogo" }),
@@ -81,8 +83,10 @@ test("confirma o período ao arquivar um Cliente e restaura o trabalho pelo filt
     page.locator(".hours-record").filter({ hasText: "Revisar catálogo" }),
   ).toHaveCount(1);
   await page.getByRole("link", { name: "Clientes", exact: true }).click();
-  await page.getByRole("combobox", { name: "Filtrar cadastros" }).click();
-  await page.getByRole("option", { name: "Arquivados" }).click();
+  await page
+    .getByRole("group", { name: "Filtrar cadastros" })
+    .getByRole("button", { name: "Arquivados" })
+    .click();
   await expect(page.getByRole("heading", { name: "Catálogo" })).toBeVisible();
   await page.getByRole("button", { name: "Restaurar cliente Oficina" }).click();
   await dialog.getByRole("button", { name: "Restaurar", exact: true }).click();

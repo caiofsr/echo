@@ -1,0 +1,173 @@
+/* Clientes and Configurações: card sections in two columns on desktop. */
+
+.directory-page,
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+.directory-columns,
+.settings-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-2xl);
+}
+.settings-layout {
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+}
+.settings-column {
+  display: grid;
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+.settings-section.card,
+.directory-section.card {
+  gap: var(--space-lg);
+}
+
+/* Lists inside the cards */
+.directory-list,
+.payment-method-list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.directory-list > li,
+.payment-method {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 3.75rem;
+  padding: var(--space-md) var(--space-sm) var(--space-md) 0.875rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+}
+.directory-copy,
+.payment-method-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.1875rem;
+}
+.directory-copy h3,
+.payment-method-copy h3 {
+  overflow: hidden;
+  font-size: 0.906rem;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.directory-copy p,
+.payment-method-copy p {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.directory-rate {
+  flex-shrink: 0;
+  color: var(--foreground);
+  font-size: 0.84rem;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.directory-rate > span {
+  display: block;
+  color: var(--subtle);
+  font-size: 0.75rem;
+  font-weight: var(--weight-regular);
+}
+.directory-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2xs);
+}
+
+/* Forms */
+.settings-form,
+.timer-preferences {
+  display: grid;
+  gap: var(--space-lg);
+}
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-lg) var(--space-md);
+}
+.settings-company .settings-form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.settings-form-wide {
+  grid-column: 1 / -1;
+}
+.textarea {
+  line-height: var(--line-height-normal);
+}
+
+/* Task deletion choices */
+.task-delete-choice,
+.task-delete-confirmation {
+  display: grid;
+  gap: var(--space-md);
+  line-height: var(--line-height-normal);
+}
+.task-delete-choice p,
+.task-delete-confirmation p {
+  color: var(--muted-foreground);
+}
+.task-delete-choice [aria-pressed="true"] {
+  border-color: var(--running-border);
+  background: var(--running);
+}
+
+@media (max-width: 1100px) {
+  .directory-columns,
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .directory-page,
+  .settings-page {
+    gap: var(--space-lg);
+  }
+  .directory-columns,
+  .settings-layout,
+  .settings-column {
+    gap: var(--space-lg);
+  }
+  .settings-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-form-wide {
+    grid-column: auto;
+  }
+  .directory-list > li:has(.directory-rate) {
+    flex-wrap: wrap;
+  }
+  .directory-list > li:has(.directory-rate) .directory-copy {
+    flex-basis: 100%;
+  }
+  .directory-rate {
+    order: 1;
+    text-align: left;
+  }
+  .directory-rate > span {
+    display: inline;
+  }
+  .directory-list > li:has(.directory-rate) .directory-actions {
+    order: 2;
+    margin-left: auto;
+  }
+  .directory-actions .button {
+    padding-inline: var(--space-sm);
+  }
+}

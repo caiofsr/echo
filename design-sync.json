@@ -101,6 +101,19 @@
   },
   "notes": {
     "fonts": "system-ui -> SF Pro and ui-monospace -> Menlo in FigCraft (SF Mono not installed)",
-    "headline": "--font-size-headline is fluid; FigCraft holds its max (37.6px)"
+    "headline": "--font-size-headline is fluid; FigCraft holds its max (37.6px)",
+    "code-only-tokens": {
+      "--card-border": "color-mix(in oklab, var(--border), var(--surface) 55%)",
+      "--skeleton": "color-mix(in oklab, var(--raised), var(--foreground) 2%)",
+      "--scrim": "rgb(0 0 0 / 0.65)",
+      "--error-background": "color-mix(in oklab, var(--error) 9%, var(--background))",
+      "--error-border": "color-mix(in oklab, var(--error) 28%, var(--background))",
+      "--error-foreground": "color-mix(in oklab, var(--error) 18%, black)",
+      "--warning-background": "color-mix( in oklab, var(--warning) 9%, var(--background) )",
+      "--warning-border": "color-mix(in oklab, var(--warning) 28%, var(--background))",
+      "--shadow-floating": "0 10px 25px rgb(0 0 0 / 0.5)",
+      "--shadow-overlay": "0 16px 40px rgb(0 0 0 / 0.55)"
+    },
+    "code-only-tokens-why": "Added in code while implementing the redesign (derived with color-mix). Not FigCraft variables yet, so not listed as agreed tokens."
   }
 }

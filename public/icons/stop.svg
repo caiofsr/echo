@@ -1,3 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-  <rect x="5" y="5" width="14" height="14" rx="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="stop-title">
+<title id="stop-title">Botão de parar vermelho terroso</title>
+<defs>
+<filter id="stop-ground" x="0" y="0" width="128" height="128" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="stop-side1" x1="22.0" y1="20.0" x2="107.0" y2="106.0" gradientUnits="userSpaceOnUse"><stop stop-color="#8A4339"/><stop offset="1" stop-color="#5A2A24"/></linearGradient>
+<linearGradient id="stop-bevel2" x1="22.0" y1="20.0" x2="102.0" y2="100.0" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.45" stop-color="#E99383"/><stop offset="1" stop-color="#A9544A"/></linearGradient>
+<radialGradient id="stop-face3" cx="46.0" cy="40.8" r="76.0" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC7BC"/><stop offset="0.38" stop-color="#E99383"/><stop offset="0.78" stop-color="#C56A5B"/><stop offset="1" stop-color="#A9544A"/></radialGradient>
+</defs>
+<ellipse cx="66.0" cy="110.0" rx="38.0" ry="4.5" fill="#000" opacity="0.3" filter="url(#stop-ground)"/>
+<g id="stop-body4"><path d="M22.0 40.0 L22.7 34.8 L24.7 30.0 L27.9 25.9 L32.0 22.7 L36.8 20.7 L42.0 20.0 L82.0 20.0 L87.2 20.7 L92.0 22.7 L96.1 25.9 L101.1 31.9 L104.3 36.0 L106.3 40.8 L107.0 46.0 L107.0 86.0 L106.3 91.2 L104.3 96.0 L101.1 100.1 L97.0 103.3 L92.2 105.3 L87.0 106.0 L47.0 106.0 L41.8 105.3 L37.0 103.3 L32.9 100.1 L27.9 94.1 L24.7 90.0 L22.7 85.2 L22.0 80.0Z" fill="url(#stop-side1)"/><path d="M82.0 20.0 L87.2 20.7 L92.0 22.7 L96.1 25.9 L99.3 30.0 L101.3 34.8 L102.0 40.0 L102.0 80.0 L101.3 85.2 L99.3 90.0 L96.1 94.1 L92.0 97.3 L87.2 99.3 L82.0 100.0 L42.0 100.0 L36.8 99.3 L32.0 97.3 L27.9 94.1 L24.7 90.0 L22.7 85.2 L22.0 80.0 L22.0 40.0 L22.7 34.8 L24.7 30.0 L27.9 25.9 L32.0 22.7 L36.8 20.7 L42.0 20.0Z" fill="url(#stop-bevel2)"/><path d="M82.0 23.4 L86.3 24.0 L90.3 25.6 L93.7 28.3 L96.4 31.7 L98.0 35.7 L98.6 40.0 L98.6 80.0 L98.0 84.3 L96.4 88.3 L93.7 91.7 L90.3 94.4 L86.3 96.0 L82.0 96.6 L42.0 96.6 L37.7 96.0 L33.7 94.4 L30.3 91.7 L27.6 88.3 L26.0 84.3 L25.4 80.0 L25.4 40.0 L26.0 35.7 L27.6 31.7 L30.3 28.3 L33.7 25.6 L37.7 24.0 L42.0 23.4Z" fill="url(#stop-face3)"/></g>
 </svg>

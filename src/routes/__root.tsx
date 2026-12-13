@@ -1,4 +1,5 @@
 import { TooltipProvider } from "../components/ui/tooltip";
+import { EmptyState } from "../components/ui/empty-state";
 import { Toaster } from "../components/ui/sonner";
 import {
   createRootRouteWithContext,
@@ -15,7 +16,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { name: "theme-color", content: "#151515" },
+        { name: "theme-color", content: "#121211" },
         { title: "Echo · Seu trabalho, no seu ritmo" },
       ],
       links: [
@@ -29,15 +30,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     component: Root,
     notFoundComponent: () => (
       <main className="reauth">
-        <h1>Página não encontrada</h1>
-        <a href="/">Voltar ao Echo</a>
+        <EmptyState
+          icon="directory"
+          title="Página não encontrada"
+          description="O endereço pode ter mudado ou não existe mais."
+          headingLevel={1}
+          actions={
+            <a className="button button-primary" href="/">
+              Voltar ao Echo
+            </a>
+          }
+        />
       </main>
     ),
     errorComponent: () => (
       <main className="reauth">
-        <h1>Não foi possível abrir o Echo</h1>
-        <p>Confira sua conexão e tente novamente.</p>
-        <a href="/">Tentar novamente</a>
+        <EmptyState
+          icon="loading"
+          title="Não foi possível abrir o Echo"
+          description="Confira sua conexão e tente novamente."
+          headingLevel={1}
+          actions={
+            <a className="button button-primary" href="/">
+              Tentar novamente
+            </a>
+          }
+        />
       </main>
     ),
   },
