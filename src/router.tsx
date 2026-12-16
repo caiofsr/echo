@@ -3,8 +3,10 @@ import { QueryClient } from "@tanstack/react-query";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { queryClientConfig } from "./config/react-query";
 import { routeTree } from "./routeTree.gen";
+import { startErrorTracking } from "./lib/error-tracking";
 
 export function getRouter() {
+  startErrorTracking();
   const queryClient = new QueryClient(queryClientConfig);
   const router = createRouter({
     routeTree,

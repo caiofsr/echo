@@ -57,6 +57,7 @@ Em produção, configure:
 - `BETTER_AUTH_SECRET` estável, aleatório e com pelo menos 32 caracteres.
 - `DATABASE_URL=http://usuario:senha@nome-do-servico:8080`, credenciais internas do serviço libSQL do Dokploy (ou `libsql://` externo com `DATABASE_AUTH_TOKEN`).
 - `PORT=3000`, ou a porta configurada no serviço.
+- `OWLEE_DSN` e `OWLEE_OTLP_TOKEN`, opcionais, para a observabilidade descrita abaixo.
 
 Crie o serviço libSQL no Dokploy no mesmo projeto do aplicativo e copie as credenciais internas para `DATABASE_URL`. Na primeira inicialização, o servidor aplica as migrações automaticamente; defina a senha com `bun run auth:password` usando as mesmas variáveis do aplicativo. Use uma única instância do banco e evite múltiplas réplicas apontando para endpoints distintos. Migrações não são executadas a cada requisição.
 
@@ -76,6 +77,17 @@ docker stop echo-buildkit
 O teste usa banco, senha e segredo temporários, verifica entrada, cookie seguro, página protegida, assets, persistência após reiniciar o contêiner e saída. A última validação da imagem ocorreu antes da adoção do cliente libSQL; repita o teste com a imagem atual antes do deploy. O entrypoint padrão da imagem Railpack é `/bin/bash -c`; comandos administrativos com `docker run` precisam de `--entrypoint bun`, como feito no script.
 
 Ainda deve ser conferido no servidor Dokploy: versão disponível do Railpack, domínio e HTTPS, variáveis, volume/permissões quando aplicável, execução de migrações, inicialização e sessão entre visitas. Esta entrega não publica em produção. A política de backup continua adiada.
+
+## Observabilidade (Owlee)
+
+O Echo envia dados ao Owlee em `https://owlee.caiofsr.dev.br`, projeto `echo.`:
+
+- **Erros**: o Owlee recebe o protocolo do Sentry. No servidor, `observability.ts` inicia `@sentry/bun` quando `OWLEE_DSN` existe e reporta o que a entrada HTTP lança. O middleware global em `src/start.ts` reporta erros de server functions que não são um `Error` simples: regras de domínio lançam `new Error("mensagem")` para a pessoa e ficam fora do rastreamento, enquanto `TypeError`, erros do banco e similares viram issues. No navegador, `src/lib/error-tracking.ts` inicia `@sentry/react` só no host de produção e o `errorComponent` da raiz reporta o erro que mostra.
+- **Logs e traces**: com `OWLEE_OTLP_TOKEN`, cada requisição dinâmica vira um span `MÉTODO /rota` (ids trocados por `:id`) e um log com status e duração, exportados por OTLP/HTTP para `https://owlee.caiofsr.dev.br/otlp` (sobrescreva com `OWLEE_OTLP_URL`). `console.*` continua no stdout e também vai para o Owlee. Spans de bibliotecas que usam a API do OpenTelemetry, como o Better Auth, entram no trace da requisição. Assets estáticos não geram spans.
+- **Web analytics**: a raiz carrega o tracker `data.js` do Owlee, sem cookies, com `data-domains` restrito a `echo.caiofsr.dev.br`; em localhost ele não envia nada. O site só aceita eventos depois que o domínio é verificado com o registro TXT `_owlee-verify.echo.caiofsr.dev.br` mostrado em Owlee > Domains.
+- **Uptime**: o monitor "Echo" confere a cada minuto que `/login` responde 200 e contém "Echo" (degradado acima de 3 s, fora do ar após 3 falhas seguidas).
+
+O DSN e o id público do site ficam em `src/config/observability.ts` porque o navegador os vê de qualquer forma. O token OTLP é segredo: mantenha-o só nas variáveis do Dokploy e no `.env` local; troque-o em Owlee com "Rotate an ingest token" se vazar. Sem as variáveis, nada é enviado pelo servidor, então desenvolvimento e testes ficam silenciosos.
 
 ## Formulários das próximas entregas
 

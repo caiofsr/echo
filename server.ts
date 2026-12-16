@@ -1,4 +1,11 @@
 import { join } from "node:path";
+import {
+  flushObservability,
+  observeRequest,
+  startObservability,
+} from "./observability";
+
+startObservability();
 
 const entry = "./dist/server/server.js";
 const { default: app } = await import(entry);
@@ -33,8 +40,9 @@ const server = Bun.serve({
       "x-echo-client-ip",
       server.requestIP(request)?.address ?? "unknown",
     );
-    const response: Response = await app.fetch(
+    const response: Response = await observeRequest(
       new Request(request, { headers }),
+      (forwarded) => app.fetch(forwarded),
     );
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("X-Content-Type-Options", "nosniff");
@@ -44,3 +52,11 @@ const server = Bun.serve({
   },
 });
 console.log(`Echo disponível na porta ${server.port}.`);
+
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, async () => {
+    await server.stop();
+    await flushObservability();
+    process.exit(0);
+  });
+}

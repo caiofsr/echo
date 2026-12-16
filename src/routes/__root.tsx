@@ -8,7 +8,10 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import styles from "../styles.css?url";
+import { owlee } from "../config/observability";
+import { reportError } from "../lib/error-tracking";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -25,6 +28,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
         { rel: "manifest", href: "/site.webmanifest" },
         { rel: "stylesheet", href: styles },
+      ],
+      scripts: [
+        {
+          src: owlee.trackerUrl,
+          defer: true,
+          "data-site": owlee.site,
+          // The tracker stays silent on any other host, such as localhost.
+          "data-domains": owlee.host,
+        },
       ],
     }),
     component: Root,
@@ -43,23 +55,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         />
       </main>
     ),
-    errorComponent: () => (
-      <main className="reauth">
-        <EmptyState
-          icon="loading"
-          title="Não foi possível abrir o Echo"
-          description="Confira sua conexão e tente novamente."
-          headingLevel={1}
-          actions={
-            <a className="button button-primary" href="/">
-              Tentar novamente
-            </a>
-          }
-        />
-      </main>
-    ),
+    errorComponent: ({ error }) => <RootError error={error} />,
   },
 );
+function RootError({ error }: { error: unknown }) {
+  useEffect(() => reportError(error), [error]);
+  return (
+    <main className="reauth">
+      <EmptyState
+        icon="loading"
+        title="Não foi possível abrir o Echo"
+        description="Confira sua conexão e tente novamente."
+        headingLevel={1}
+        actions={
+          <a className="button button-primary" href="/">
+            Tentar novamente
+          </a>
+        }
+      />
+    </main>
+  );
+}
 function Root() {
   return (
     <html lang="pt-BR" className="dark">
