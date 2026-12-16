@@ -11,6 +11,19 @@ export function startErrorTracking() {
   Sentry.init({
     dsn: owlee.dsn,
     environment: "production",
+    integrations: [
+      // Text, form values and images are masked in the recording: invoices
+      // and client data never leave the browser as readable content.
+      Sentry.replayIntegration({
+        maskAllText: true,
+        maskAllInputs: true,
+        blockAllMedia: true,
+      }),
+    ],
+    // A personal app with one user: record every session, and always keep
+    // the moments before an error.
+    replaysSessionSampleRate: 1,
+    replaysOnErrorSampleRate: 1,
   });
 }
 
