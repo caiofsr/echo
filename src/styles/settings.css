@@ -26,6 +26,12 @@
 .directory-section.card {
   gap: var(--space-lg);
 }
+.settings-section .card-head {
+  flex-wrap: wrap;
+}
+.settings-section .card-head > :first-child {
+  flex: 1 1 7rem;
+}
 
 /* Lists inside the cards */
 .directory-list,
