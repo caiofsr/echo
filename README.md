@@ -4,7 +4,7 @@ Aplicação pessoal para trabalho freelancer, com acesso protegido, clientes e p
 
 ## Desenvolvimento
 
-Requer Bun **1.4.4** (`.tool-versions`, `engines.bun` e `packageManager`). Dependências são fixadas em `bun.lock`.
+Requer Bun **1.5.0** (`.tool-versions`, `engines.bun` e `packageManager`). Dependências são fixadas em `bun.lock`.
 
 ```sh
 bun install --frozen-lockfile
@@ -35,12 +35,16 @@ O build gera `dist/client` e `dist/server/server.js`. `server.ts` usa `Bun.serve
 ## Verificação
 
 ```sh
-bun run typecheck
+bun run check
+bun run lint
+bun run format:check
 bun test tests
 bunx playwright install chromium
 bun run build
 bun run test:e2e
 ```
+
+As configurações de lint e formatação ficam em `bunfig.toml`. Não há dependências de `oxlint` ou `oxfmt`; `bun lint`, `bun fmt` e `bun check` são nativos. O pacote `typescript` permanece apenas para suporte do editor e geração de declarações.
 
 Os testes de acesso usam SQLite real em diretórios temporários, migrações reais, cookies e operações públicas de entrada, consulta, atividade, saída e redefinição administrativa. O relógio é controlado para testar 30 dias sem esperas reais. Nenhum teste depende de um banco remoto ou do banco pessoal.
 
@@ -48,7 +52,7 @@ O Playwright testa o artefato compilado em desktop e celular. `scripts/e2e-serve
 
 ## Dokploy e Railpack
 
-Sem Dockerfile. Configure Railpack e preserve o comando `bun run start` do `package.json`, que executa explicitamente o runtime Bun. Fixe a versão 1.4.4. `.dockerignore` exclui segredos, bancos, dependências locais e saídas de build do contexto enviado.
+Sem Dockerfile. Configure Railpack e preserve o comando `bun run start` do `package.json`, que executa explicitamente o runtime Bun. Fixe a versão 1.5.0. `.dockerignore` exclui segredos, bancos, dependências locais e saídas de build do contexto enviado.
 
 Em produção, configure:
 
@@ -165,7 +169,7 @@ A estrutura completa está em [Organização do código](docs/architecture/sourc
 
 ### React Compiler e efeitos
 
-O React Compiler está habilitado no cliente pelo preset oficial de `@vitejs/plugin-react`, com `@rolldown/plugin-babel`. O Oxc continua responsável por lint e formatação; suas regras de hooks e dependências estão ativas. Não há `useCallback`, `useMemo` ou wrappers de memoização manuais na aplicação.
+O React Compiler está habilitado no cliente pelo preset oficial de `@vitejs/plugin-react`, com `@rolldown/plugin-babel`. O Bun é responsável por lint, formatação e checagem de tipos com `bun lint`, `bun fmt` e `bun check`; as regras de hooks e dependências do React estão ativas. Não há `useCallback`, `useMemo` ou wrappers de memoização manuais na aplicação.
 
 Os efeitos têm responsabilidades separadas: observar a sessão para manter o bloqueio de reentrada, conectar eventos de atividade/restauração, comunicar presença de rascunhos e reagir à notificação nativa de saída entre abas. `useEffectEvent` fornece os valores atuais aos eventos, sem reinstalar listeners a cada transição. Nenhum efeito cria uma segunda sessão ou substitui polling e reconexão do Better Auth.
 

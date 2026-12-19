@@ -11,6 +11,7 @@ target_path: /Users/caio/Development/echo/src/components/directory/directory-pag
 timestamp: 2026-11-04T17-56-52Z
 slug: src-components-directory-directory-page-tsx
 ---
+
 Method: dual-agent (A: /root/clients_design_review · B: /root/clients_detector_review)
 
 # Crítica da página de Clientes
@@ -25,19 +26,19 @@ O detector retornou **zero achados** nos dois arquivos de página/formulários. 
 
 ## Heurísticas
 
-| Heurística | Nota /4 | Observação |
-|---|---:|---|
-| Visibilidade do estado | 3 | Erros visíveis; cronômetro indisponível ganha destaque excessivo. |
-| Correspondência com o mundo real | 4 | Cliente, Projeto, valor de hora e moeda são claros. |
-| Controle e liberdade | 3 | Cancelamento e confirmação de descarte funcionaram. |
-| Consistência e padrões | 3 | Controles coerentes; validação nativa apareceu em inglês. |
-| Prevenção de erros | 3 | Obrigatoriedade e valor inválido são bloqueados. |
-| Reconhecimento em vez de memorização | 3 | Ações explícitas; localização depende de rolagem. |
-| Flexibilidade e eficiência | 2 | Sem busca, filtro ou salto entre as duas listas. |
-| Estética e minimalismo | 3 | Visual contido, com excesso de espaço e preparação no topo. |
-| Recuperação de erros | 3 | Entrada inválida é preservada; foco pode continuar em Salvar. |
-| Ajuda e documentação | 2 | Faltam exemplos contextuais nos campos. |
-| **Total** | **29/40** | **Bom** |
+| Heurística                           |   Nota /4 | Observação                                                        |
+| ------------------------------------ | --------: | ----------------------------------------------------------------- |
+| Visibilidade do estado               |         3 | Erros visíveis; cronômetro indisponível ganha destaque excessivo. |
+| Correspondência com o mundo real     |         4 | Cliente, Projeto, valor de hora e moeda são claros.               |
+| Controle e liberdade                 |         3 | Cancelamento e confirmação de descarte funcionaram.               |
+| Consistência e padrões               |         3 | Controles coerentes; validação nativa apareceu em inglês.         |
+| Prevenção de erros                   |         3 | Obrigatoriedade e valor inválido são bloqueados.                  |
+| Reconhecimento em vez de memorização |         3 | Ações explícitas; localização depende de rolagem.                 |
+| Flexibilidade e eficiência           |         2 | Sem busca, filtro ou salto entre as duas listas.                  |
+| Estética e minimalismo               |         3 | Visual contido, com excesso de espaço e preparação no topo.       |
+| Recuperação de erros                 |         3 | Entrada inválida é preservada; foco pode continuar em Salvar.     |
+| Ajuda e documentação                 |         2 | Faltam exemplos contextuais nos campos.                           |
+| **Total**                            | **29/40** | **Bom**                                                           |
 
 ## O que funciona
 

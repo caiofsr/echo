@@ -26,10 +26,7 @@ import {
 import { dayStartSeconds, nextDay } from "../lib/invoice-period";
 
 export type InvoiceExclusionReason =
-  | "in-progress"
-  | "no-project"
-  | "outside-period"
-  | "already-invoiced";
+  "in-progress" | "no-project" | "outside-period" | "already-invoiced";
 
 type InvoiceQueryExecutor = Pick<Database, "select" | "all">;
 

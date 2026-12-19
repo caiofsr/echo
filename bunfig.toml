@@ -1,2 +1,38 @@
 [test]
 preload = ["./tests/setup.ts"]
+
+[fmt]
+printWidth = 80
+singleQuote = false
+semi = true
+trailingComma = "all"
+ignorePatterns = [
+  "node_modules",
+  "dist",
+  "bun.lock",
+  "src/routeTree.gen.ts",
+  "drizzle/meta",
+  "docs/prototypes",
+  "docs/planning/artifacts",
+  ".claude",
+  ".codex",
+  ".intent",
+  ".impeccable/config.json",
+  "AGENTS.md",
+  "PRODUCT.md",
+]
+
+[lint.categories]
+correctness = "error"
+
+# Desliga regras extras do Bun que o antigo .oxlintrc.json não executava e
+# que geravam diagnósticos neste projeto (jsx-a11y, import, type-aware etc.).
+[lint.rules]
+"react/rules-of-hooks" = "error"
+"react/exhaustive-deps" = "error"
+"no-empty" = "off"
+"jsx-a11y/*" = "off"
+"import/*" = "off"
+"@typescript-eslint/await-thenable" = "off"
+"@typescript-eslint/no-floating-promises" = "off"
+"@typescript-eslint/no-meaningless-void-operator" = "off"

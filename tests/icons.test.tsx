@@ -26,7 +26,9 @@ describe("EchoIcon component", () => {
     expect(html).toContain('alt=""');
     expect(html).toContain('aria-hidden="true"');
 
-    const titled = renderToString(<EchoIcon name="timer" title="Tempo ativo" />);
+    const titled = renderToString(
+      <EchoIcon name="timer" title="Tempo ativo" />,
+    );
     expect(titled).toContain('alt="Tempo ativo"');
     expect(titled).not.toContain("aria-hidden");
   });
