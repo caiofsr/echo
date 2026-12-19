@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSessionMiddleware } from "../middleware/auth";
 import { db } from "../../db";
+import { createNotesStore } from "../notes";
 import {
-  createNotesStore,
   noteCreateSchema,
   noteRemoveSchema,
   noteUpdateSchema,
-} from "../notes";
+} from "../../lib/notes-input";
 
 const notes = () => createNotesStore(db, () => Math.floor(Date.now() / 1000));
 

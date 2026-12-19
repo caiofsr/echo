@@ -2,23 +2,11 @@ import { asc, eq, sql, type SQL } from "drizzle-orm";
 import * as v from "valibot";
 import type { Database } from "../db/connection";
 import { timeRecordNote } from "../db/schema";
-
-export const NOTE_MAX_LENGTH = 500;
-
-const id = v.pipe(v.number(), v.safeInteger(), v.minValue(1));
-// Counts code points, which is what SQLite's length() counts for UTF-8 text.
-const noteText = v.pipe(
-  v.string(),
-  v.trim(),
-  v.check(
-    (text) => Array.from(text).length <= NOTE_MAX_LENGTH,
-    `A anotação pode ter até ${NOTE_MAX_LENGTH} caracteres.`,
-  ),
-);
-
-export const noteCreateSchema = v.object({ recordId: id, text: noteText });
-export const noteUpdateSchema = v.object({ id, text: noteText });
-export const noteRemoveSchema = v.object({ id });
+import {
+  noteCreateSchema,
+  noteRemoveSchema,
+  noteUpdateSchema,
+} from "../lib/notes-input";
 
 // Invalid input is a refusal the interface can show, not an exception.
 function readInput<S extends v.GenericSchema>(schema: S, input: unknown) {

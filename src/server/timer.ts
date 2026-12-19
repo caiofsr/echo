@@ -1,3 +1,4 @@
+import { type TimeRecordNoteView } from "../lib/notes-input";
 import { saveTimeRecord } from "./hours";
 import type { TimeRecordInput } from "../lib/hours-input";
 import * as v from "valibot";
@@ -17,12 +18,6 @@ import {
   type Preferences,
   type TimerCommand,
 } from "../lib/timer-input";
-
-export type TimeRecordNoteView = {
-  id: number;
-  text: string;
-  createdAt: number;
-};
 
 export function createTimerStore(db: Database, clock = Date.now) {
   return {

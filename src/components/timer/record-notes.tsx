@@ -1,14 +1,20 @@
 import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import * as v from "valibot";
 import { toast } from "sonner";
 import { timerQueryOptions } from "../../queries/timer";
 import { hoursDisplayFormatter } from "../../lib/hours-date";
+import {
+  NOTE_MAX_LENGTH,
+  noteTextSchema,
+  type TimeRecordNoteView,
+} from "../../lib/notes-input";
 import {
   createTimeRecordNote,
   deleteTimeRecordNote,
   updateTimeRecordNote,
 } from "../../server/functions/notes";
-import type { TimeRecordNoteView } from "../../server/timer";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 
@@ -20,41 +26,61 @@ type Props = {
   editable: boolean;
 };
 
-const NOTE_MAX_LENGTH = 500;
+type NoteAction =
+  | { type: "create"; recordId: number; text: string }
+  | { type: "update"; id: number; text: string }
+  | { type: "remove"; id: number };
 
-export function RecordNotes({ recordId, notes, timezone, editable }: Props) {
+type NoteResult = { ok: boolean; message?: string };
+
+function runNoteAction(action: NoteAction): Promise<NoteResult> {
+  switch (action.type) {
+    case "create":
+      return createTimeRecordNote({
+        data: { recordId: action.recordId, text: action.text },
+      });
+    case "update":
+      return updateTimeRecordNote({
+        data: { id: action.id, text: action.text },
+      });
+    case "remove":
+      return deleteTimeRecordNote({ data: { id: action.id } });
+  }
+}
+
+// Every note action shares the same offline guard, refresh and feedback.
+function useNoteAction(onSaved?: () => void) {
   const client = useQueryClient();
-  const format = hoursDisplayFormatter(timezone);
-  const [draft, setDraft] = useState("");
-  const [editing, setEditing] = useState<{ id: number; text: string } | null>(
-    null,
-  );
-
-  const refresh = () =>
-    client.invalidateQueries({ queryKey: timerQueryOptions.queryKey });
-
-  const run = useMutation({
+  return useMutation({
     retry: false,
     networkMode: "always",
-    mutationFn: async (
-      action: () => Promise<{ ok: boolean; message?: string }>,
-    ) => {
+    mutationFn: (action: NoteAction) => {
       if (!navigator.onLine)
         throw new Error("Conecte-se para salvar a anotação.");
-      return action();
+      return runNoteAction(action);
     },
     onSuccess: async (result) => {
-      if (!result.ok) {
-        toast.error(result.message ?? "Não foi possível salvar a anotação.");
+      if (result.ok) {
+        onSaved?.();
       } else {
-        setDraft("");
-        setEditing(null);
+        toast.error(result.message ?? "Não foi possível salvar a anotação.");
       }
-      await refresh();
+      await client.invalidateQueries({ queryKey: timerQueryOptions.queryKey });
     },
     onError: (error) =>
       toast.error(error.message || "Não foi possível salvar a anotação."),
   });
+}
+
+// Same rule as the server, so the message appears before a round trip.
+const validateText = ({ value }: { value: string }) => {
+  const result = v.safeParse(noteTextSchema, value);
+  return result.success ? undefined : result.issues[0].message;
+};
+
+export function RecordNotes({ recordId, notes, timezone, editable }: Props) {
+  const format = hoursDisplayFormatter(timezone);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   return (
     <section className="record-notes" aria-label="Anotações do registro">
@@ -65,41 +91,8 @@ export function RecordNotes({ recordId, notes, timezone, editable }: Props) {
               <time className="record-note-time tabular">
                 {format.format(note.createdAt * 1000)}
               </time>
-              {editing?.id === note.id ? (
-                <div className="record-note-edit">
-                  <Textarea
-                    aria-label="Texto da anotação"
-                    maxLength={NOTE_MAX_LENGTH}
-                    value={editing.text}
-                    onChange={(event) =>
-                      setEditing({ id: note.id, text: event.target.value })
-                    }
-                  />
-                  <div className="record-note-actions">
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={run.isPending}
-                      onClick={() =>
-                        run.mutate(() =>
-                          updateTimeRecordNote({
-                            data: { id: note.id, text: editing.text },
-                          }),
-                        )
-                      }
-                    >
-                      Salvar anotação
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setEditing(null)}
-                    >
-                      Cancelar
-                    </Button>
-                  </div>
-                </div>
+              {editable && editingId === note.id ? (
+                <NoteEditor note={note} onDone={() => setEditingId(null)} />
               ) : (
                 <>
                   <p
@@ -109,31 +102,10 @@ export function RecordNotes({ recordId, notes, timezone, editable }: Props) {
                     {note.text || "Anotação sem texto"}
                   </p>
                   {editable && (
-                    <div className="record-note-actions">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() =>
-                          setEditing({ id: note.id, text: note.text })
-                        }
-                      >
-                        Editar anotação
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="destructive"
-                        disabled={run.isPending}
-                        onClick={() =>
-                          run.mutate(() =>
-                            deleteTimeRecordNote({ data: { id: note.id } }),
-                          )
-                        }
-                      >
-                        Excluir anotação
-                      </Button>
-                    </div>
+                    <NoteRowActions
+                      note={note}
+                      onEdit={() => setEditingId(note.id)}
+                    />
                   )}
                 </>
               )}
@@ -144,28 +116,138 @@ export function RecordNotes({ recordId, notes, timezone, editable }: Props) {
       {notes.length === 0 && !editable && (
         <p className="record-notes-empty">Nenhuma anotação neste registro.</p>
       )}
-      {editable && (
-        <form
-          className="record-note-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            run.mutate(() =>
-              createTimeRecordNote({ data: { recordId, text: draft } }),
-            );
-          }}
-        >
-          <Textarea
-            aria-label="Nova anotação"
-            placeholder="O que você fez nesta sessão"
-            maxLength={NOTE_MAX_LENGTH}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <Button type="submit" size="sm" disabled={run.isPending}>
-            Adicionar anotação
-          </Button>
-        </form>
-      )}
+      {editable && <NoteComposer recordId={recordId} />}
     </section>
+  );
+}
+
+function NoteRowActions({
+  note,
+  onEdit,
+}: {
+  note: TimeRecordNoteView;
+  onEdit: () => void;
+}) {
+  const remove = useNoteAction();
+  return (
+    <div className="record-note-actions">
+      <Button type="button" size="sm" variant="ghost" onClick={onEdit}>
+        Editar anotação
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="destructive"
+        disabled={remove.isPending}
+        onClick={() => remove.mutate({ type: "remove", id: note.id })}
+      >
+        Excluir anotação
+      </Button>
+    </div>
+  );
+}
+
+function NoteComposer({ recordId }: { recordId: number }) {
+  const save = useNoteAction();
+  const form = useForm({
+    defaultValues: { text: "" },
+    onSubmit: async ({ value, formApi }) => {
+      const result = await save
+        .mutateAsync({ type: "create", recordId, text: value.text })
+        .catch(() => null);
+      if (result?.ok) formApi.reset();
+    },
+  });
+
+  return (
+    <form
+      className="record-note-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      <form.Field name="text" validators={{ onSubmit: validateText }}>
+        {(field) => (
+          <>
+            <Textarea
+              name="text"
+              aria-label="Nova anotação"
+              placeholder="O que você fez nesta sessão"
+              maxLength={NOTE_MAX_LENGTH}
+              value={field.state.value}
+              onChange={(event) => field.handleChange(event.target.value)}
+              onBlur={field.handleBlur}
+              aria-invalid={field.state.meta.errors.length > 0}
+            />
+            {field.state.meta.errors.length > 0 && (
+              <p className="field-error" role="alert">
+                {field.state.meta.errors.join(" ")}
+              </p>
+            )}
+          </>
+        )}
+      </form.Field>
+      <Button type="submit" size="sm" disabled={save.isPending}>
+        Adicionar anotação
+      </Button>
+    </form>
+  );
+}
+
+function NoteEditor({
+  note,
+  onDone,
+}: {
+  note: TimeRecordNoteView;
+  onDone: () => void;
+}) {
+  const save = useNoteAction(onDone);
+  const form = useForm({
+    defaultValues: { text: note.text },
+    onSubmit: async ({ value }) => {
+      await save
+        .mutateAsync({ type: "update", id: note.id, text: value.text })
+        .catch(() => null);
+    },
+  });
+
+  return (
+    <form
+      className="record-note-edit"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      <form.Field name="text" validators={{ onSubmit: validateText }}>
+        {(field) => (
+          <>
+            <Textarea
+              name="text"
+              aria-label="Texto da anotação"
+              maxLength={NOTE_MAX_LENGTH}
+              value={field.state.value}
+              onChange={(event) => field.handleChange(event.target.value)}
+              onBlur={field.handleBlur}
+              aria-invalid={field.state.meta.errors.length > 0}
+            />
+            {field.state.meta.errors.length > 0 && (
+              <p className="field-error" role="alert">
+                {field.state.meta.errors.join(" ")}
+              </p>
+            )}
+          </>
+        )}
+      </form.Field>
+      <div className="record-note-actions">
+        <Button type="submit" size="sm" disabled={save.isPending}>
+          Salvar anotação
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
   );
 }
