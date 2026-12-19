@@ -16,6 +16,7 @@ import { Route as AppClientsRouteImport } from './routes/_app.clients'
 import { Route as AppHoursRouteImport } from './routes/_app.hours'
 import { Route as AppInvoicesRouteImport } from './routes/_app.invoices'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiInvoicesIdPdfRouteImport } from './routes/api/invoices/$id.pdf'
 
@@ -53,6 +54,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/hours': typeof AppHoursRoute
   '/invoices': typeof AppInvoicesRoute
   '/settings': typeof AppSettingsRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
 }
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/hours': typeof AppHoursRoute
   '/invoices': typeof AppInvoicesRoute
   '/settings': typeof AppSettingsRoute
+  '/api/health': typeof ApiHealthRoute
   '/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/_app/hours': typeof AppHoursRoute
   '/_app/invoices': typeof AppInvoicesRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/api/health': typeof ApiHealthRoute
   '/_app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/invoices/$id/pdf': typeof ApiInvoicesIdPdfRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/hours'
     | '/invoices'
     | '/settings'
+    | '/api/health'
     | '/api/auth/$'
     | '/api/invoices/$id/pdf'
   fileRoutesByTo: FileRoutesByTo
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/hours'
     | '/invoices'
     | '/settings'
+    | '/api/health'
     | '/'
     | '/api/auth/$'
     | '/api/invoices/$id/pdf'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/_app/hours'
     | '/_app/invoices'
     | '/_app/settings'
+    | '/api/health'
     | '/_app/'
     | '/api/auth/$'
     | '/api/invoices/$id/pdf'
@@ -133,6 +145,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiInvoicesIdPdfRoute: typeof ApiInvoicesIdPdfRoute
 }
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -226,6 +246,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiInvoicesIdPdfRoute: ApiInvoicesIdPdfRoute,
 }
