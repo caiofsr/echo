@@ -169,6 +169,58 @@ button.hours-record-summary[aria-expanded="true"] {
   font-size: 0.75rem;
   text-align: right;
 }
+/* Anotações ocupam a largura inteira abaixo do resumo do registro. */
+.hours-record-summary:has(> .record-notes) {
+  flex-wrap: wrap;
+  row-gap: var(--space-sm);
+}
+.record-notes {
+  flex-basis: 100%;
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.record-notes-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-note {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--divider);
+}
+.record-note-time {
+  color: var(--subtle);
+  font-size: 0.75rem;
+}
+.record-note-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.record-note-text[data-empty] {
+  color: var(--subtle);
+  font-style: italic;
+}
+.record-note-edit,
+.record-note-form {
+  display: grid;
+  gap: var(--space-xs);
+}
+.record-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.record-notes-empty {
+  margin: 0;
+  color: var(--subtle);
+  font-size: 0.875rem;
+}
 .hours-loading {
   display: grid;
   gap: var(--space-lg);

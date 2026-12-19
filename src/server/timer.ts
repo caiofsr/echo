@@ -18,6 +18,12 @@ import {
   type TimerCommand,
 } from "../lib/timer-input";
 
+export type TimeRecordNoteView = {
+  id: number;
+  text: string;
+  createdAt: number;
+};
+
 export function createTimerStore(db: Database, clock = Date.now) {
   return {
     async getState() {
@@ -37,6 +43,14 @@ export function createTimerStore(db: Database, clock = Date.now) {
             SELECT 1 FROM invoice_record ir
             JOIN invoice i ON i.id = ir.invoice_id
             WHERE ir.record_id = time_record.id AND i.cancelled_at IS NULL
+          )`,
+          // Notes come from the same snapshot as the records they belong to.
+          notes: sql<string>`(
+            SELECT json_group_array(json_object('id', n.id, 'text', n.text, 'createdAt', n.created_at))
+            FROM (
+              SELECT id, text, created_at FROM time_record_note
+              WHERE record_id = time_record.id ORDER BY created_at, id
+            ) AS n
           )`,
         })
         .from(timerState)
@@ -61,6 +75,7 @@ export function createTimerStore(db: Database, clock = Date.now) {
                 projectName: row.projectName,
                 clientName: row.clientName,
                 isInvoiced: Boolean(row.invoiced),
+                notes: JSON.parse(row.notes ?? "[]") as TimeRecordNoteView[],
               },
             ]
           : [],

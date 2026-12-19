@@ -288,3 +288,24 @@ export const invoiceRecord = sqliteTable(
     index("invoice_record_record_id_idx").on(table.recordId),
   ],
 );
+
+// Anotações pertencem ao Registro: sobrevivem à remoção da Tarefa e saem com o Registro.
+export const timeRecordNote = sqliteTable(
+  "time_record_note",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    recordId: integer("record_id")
+      .notNull()
+      .references(() => timeRecord.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    index("time_record_note_record_idx").on(
+      table.recordId,
+      table.createdAt,
+      table.id,
+    ),
+    check("time_record_note_text", sql`length(${table.text}) <= 500`),
+  ],
+);

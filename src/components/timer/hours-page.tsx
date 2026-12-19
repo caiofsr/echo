@@ -30,6 +30,7 @@ import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import { EmptyState } from "../ui/empty-state";
 import { HoursRecordForm } from "./hours-record-form";
+import { RecordNotes } from "./record-notes";
 
 type DayGroup<T> = {
   key: string;
@@ -241,6 +242,12 @@ export function HoursPage() {
             Vinculado a uma fatura válida · edição bloqueada
           </span>
         )}
+        <RecordNotes
+          recordId={record.id}
+          notes={record.notes}
+          timezone={timezone}
+          editable={!record.isInvoiced}
+        />
       </article>
     ) : (
       <AccordionItem className="hours-record" key={record.id} value={record.id}>
@@ -253,18 +260,26 @@ export function HoursPage() {
         </AccordionTrigger>
         <AccordionContent className="hours-record-editor">
           {formProps && expanded.includes(record.id) && (
-            <HoursRecordForm
-              {...formProps}
-              record={record}
-              onClose={() => {
-                setExpanded([]);
-                document
-                  .querySelector<HTMLButtonElement>(
-                    `#hours-record-${record.id}`,
-                  )
-                  ?.focus();
-              }}
-            />
+            <>
+              <HoursRecordForm
+                {...formProps}
+                record={record}
+                onClose={() => {
+                  setExpanded([]);
+                  document
+                    .querySelector<HTMLButtonElement>(
+                      `#hours-record-${record.id}`,
+                    )
+                    ?.focus();
+                }}
+              />
+              <RecordNotes
+                recordId={record.id}
+                notes={record.notes}
+                timezone={timezone}
+                editable
+              />
+            </>
           )}
         </AccordionContent>
       </AccordionItem>

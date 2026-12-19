@@ -79,6 +79,7 @@ test("migration inicial pode ser reaplicada sem perder credencial ou sessão", a
       "rate_limit",
       "session",
       "time_record",
+      "time_record_note",
       "timer_preferences",
       "timer_state",
       "user",

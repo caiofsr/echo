@@ -22,7 +22,12 @@ Remoção permanente de uma Tarefa ativa. Os Registros de horas podem ser preser
 Contagem única do trabalho em andamento, associada opcionalmente a uma tarefa e a um projeto.
 
 **Registro de horas**:
-Período de trabalho com descrição própria, criado pelo cronômetro ou manualmente.
+Período de trabalho com descrição própria, criado pelo cronômetro ou manualmente. Pode reunir Anotações.
+_Evitar_: Atividade como sinônimo de registro de horas.
+
+**Anotação**:
+Texto curto, com até 500 caracteres e possivelmente vazio, que registra o que foi feito dentro de um Registro de horas. Cada Anotação tem horário de criação automático, pode ser editada ou excluída enquanto o Registro não estiver faturado e é mostrada na ordem em que foi criada. Pode existir em qualquer Registro de horas, inclusive encerrado, lançado manualmente ou sem Tarefa e sem Projeto. Não é exibida no timesheet nem na fatura. Arquivar ou excluir uma Tarefa não remove suas Anotações: elas acompanham o Registro.
+_Evitar_: Atividade para se referir a Anotação, porque Atividade já designa Tarefa.
 
 **Timesheet**:
 Relatório dos registros de horas selecionados para exportação.
