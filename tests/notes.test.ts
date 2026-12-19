@@ -78,9 +78,29 @@ test("aceita até 500 caracteres e recusa o 501º, contando caracteres e não by
   expect(tooLong.ok).toBe(false);
   expect(await notes.listForRecord(recordId)).toHaveLength(1);
 
-  // Emoji are one code point each: 500 of them fit, even though UTF-16 counts 1000.
+  // A character is a user-perceived grapheme: a single emoji is one character.
   expect((await notes.create({ recordId, text: "😀".repeat(500) })).ok).toBe(
     true,
+  );
+  expect((await notes.create({ recordId, text: "😀".repeat(501) })).ok).toBe(
+    false,
+  );
+});
+
+test("conta família com ZWJ e bandeira como um caractere cada", async () => {
+  const { notes, manualRecord } = await setup();
+  const recordId = await manualRecord(100, 200);
+  const family = "👨‍👩‍👧";
+  const flag = "🇧🇷";
+
+  expect((await notes.create({ recordId, text: family.repeat(500) })).ok).toBe(
+    true,
+  );
+  expect((await notes.create({ recordId, text: flag.repeat(500) })).ok).toBe(
+    true,
+  );
+  expect((await notes.create({ recordId, text: family.repeat(501) })).ok).toBe(
+    false,
   );
 });
 
@@ -189,7 +209,7 @@ test("excluir a Tarefa removendo as horas também remove as anotações do regis
   expect(await notes.listForRecord(recordId)).toEqual([]);
 });
 
-test("o estado do cronômetro entrega cada registro com suas anotações em ordem", async () => {
+test("o estado do cronômetro entrega cada registro com suas anotações na ordem de criação", async () => {
   const { db, notes, manualRecord, clock } = await setup();
   const recordId = await manualRecord(100, 200);
   const other = await manualRecord(300, 400);
@@ -202,9 +222,10 @@ test("o estado do cronômetro entrega cada registro com suas anotações em orde
   const state = await createTimerStore(db, () => 3_000).getState();
 
   const byId = Object.fromEntries(state.records.map((r) => [r.id, r.notes]));
+  // Ordem de criação é o id: um relógio que voltou não reordena as anotações.
   expect(byId[recordId]?.map((note) => note.text)).toEqual([
-    "primeira criada depois",
     "segunda criada primeiro",
+    "primeira criada depois",
   ]);
   expect(byId[other]?.map((note) => note.text)).toEqual(["outro registro"]);
 });

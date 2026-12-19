@@ -216,6 +216,11 @@ button.hours-record-summary[aria-expanded="true"] {
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
+.record-note-count {
+  justify-self: end;
+  color: var(--subtle);
+  font-size: 0.75rem;
+}
 .record-notes-empty {
   margin: 0;
   color: var(--subtle);

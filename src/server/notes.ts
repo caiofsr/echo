@@ -46,7 +46,7 @@ export function createNotesStore(db: Database, clock: () => number) {
         })
         .from(timeRecordNote)
         .where(eq(timeRecordNote.recordId, recordId))
-        .orderBy(asc(timeRecordNote.createdAt), asc(timeRecordNote.id));
+        .orderBy(asc(timeRecordNote.id));
     },
 
     async create(input: unknown) {

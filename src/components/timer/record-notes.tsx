@@ -7,6 +7,7 @@ import { timerQueryOptions } from "../../queries/timer";
 import { hoursDisplayFormatter } from "../../lib/hours-date";
 import {
   NOTE_MAX_LENGTH,
+  countCharacters,
   noteTextSchema,
   type TimeRecordNoteView,
 } from "../../lib/notes-input";
@@ -174,12 +175,14 @@ function NoteComposer({ recordId }: { recordId: number }) {
               name="text"
               aria-label="Nova anotação"
               placeholder="O que você fez nesta sessão"
-              maxLength={NOTE_MAX_LENGTH}
               value={field.state.value}
               onChange={(event) => field.handleChange(event.target.value)}
               onBlur={field.handleBlur}
               aria-invalid={field.state.meta.errors.length > 0}
             />
+            <span className="record-note-count tabular" aria-live="polite">
+              {countCharacters(field.state.value)}/{NOTE_MAX_LENGTH}
+            </span>
             {field.state.meta.errors.length > 0 && (
               <p className="field-error" role="alert">
                 {field.state.meta.errors.join(" ")}
@@ -226,12 +229,14 @@ function NoteEditor({
             <Textarea
               name="text"
               aria-label="Texto da anotação"
-              maxLength={NOTE_MAX_LENGTH}
               value={field.state.value}
               onChange={(event) => field.handleChange(event.target.value)}
               onBlur={field.handleBlur}
               aria-invalid={field.state.meta.errors.length > 0}
             />
+            <span className="record-note-count tabular" aria-live="polite">
+              {countCharacters(field.state.value)}/{NOTE_MAX_LENGTH}
+            </span>
             {field.state.meta.errors.length > 0 && (
               <p className="field-error" role="alert">
                 {field.state.meta.errors.join(" ")}

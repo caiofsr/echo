@@ -44,7 +44,7 @@ export function createTimerStore(db: Database, clock = Date.now) {
             SELECT json_group_array(json_object('id', n.id, 'text', n.text, 'createdAt', n.created_at))
             FROM (
               SELECT id, text, created_at FROM time_record_note
-              WHERE record_id = time_record.id ORDER BY created_at, id
+              WHERE record_id = time_record.id ORDER BY id
             ) AS n
           )`,
         })

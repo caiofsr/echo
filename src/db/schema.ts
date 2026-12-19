@@ -301,11 +301,8 @@ export const timeRecordNote = sqliteTable(
     createdAt: integer("created_at").notNull(),
   },
   (table) => [
-    index("time_record_note_record_idx").on(
-      table.recordId,
-      table.createdAt,
-      table.id,
-    ),
-    check("time_record_note_text", sql`length(${table.text}) <= 500`),
+    index("time_record_note_record_idx").on(table.recordId, table.id),
+    // Ceiling in code points only; the 500-character rule is enforced by the app.
+    check("time_record_note_text", sql`length(${table.text}) <= 5000`),
   ],
 );
