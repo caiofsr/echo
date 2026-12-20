@@ -147,8 +147,23 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - 2026-12-13: dez tokens derivados entraram só no código (`card-border`, `skeleton`, `scrim`, `error-*`, `warning-*`, `shadow-*`), calculados com `color-mix` a partir dos existentes, para não espalhar hex soltos. Registrados em `design-sync.json` › notes, fora dos tokens acordados até virarem variáveis no FigCraft.
 - 2026-12-13: o tamanho pequeno do botão só reduz texto e preenchimento; a altura continua 44px, inclusive nos botões só de ícone. Porquê: alvo de toque mínimo, cobrado pelos testes de Configurações.
 - 2026-12-13: um botão principal por tela. Em Clientes, com o painel de edição aberto, "Novo cliente" vira secundário e "Salvar" é o principal.
+- 2026-12-19: anotações do registro de horas com hierarquia visual: hora em legenda, texto em `--font-size-small` com entrelinha relaxada, ações alinhadas ao texto, e composer e editor no mesmo contêiner com borda `card-border` e fundo `surface`. Porquê: a anotação é o conteúdo; o campo deve parecer um só bloco. Só CSS em `src/styles/hours.css`.
+- 2026-12-19: dropdown (Select) anima abertura (1000ms, com mola) e fechamento (300ms; eram 150ms e 110ms, ajustados porque pareciam rápidos demais) como sanfona: o menu se desdobra de cima para baixo, com mola ao assentar (`--duration-spring` 1000ms, `--ease-spring`), e as opções aparecem em sequência (60ms entre elas, até 240ms). Os atributos vêm do Base UI. Substitui a versão de deslizamento de 10px, que ficou feia. Porquê: pedido da pessoa; a mola é o caráter pedido, e fica bem acima do teto de ~200ms do brief só para a abertura do menu. Vale em todas as telas que usam o Select, porque o componente é compartilhado. Movimento reduzido remove as transições pela regra global.
+- 2026-12-19: tokens de movimento criados (`--duration-enter` 200ms, `--duration-exit` 300ms, `--duration-spring` 1000ms, curvas `--ease-enter`, `--ease-exit` e `--ease-spring`), nas variáveis `duration/enter`, `duration/exit` e `duration/spring` da coleção `echo` no FigCraft. Prancha "Select · movimento" na página Guide, com a matriz de estados do Select. Aprovado pela pessoa. Porquê: o Select já anima no código; sem token, o tempo ficava solto nas regras.
+- 2026-12-19: acordeão de cada registro em Horas ganha a mesma sanfona com mola (altura via `--accordion-panel-height` do Base UI, `--duration-spring` e `--ease-spring`), e a seta gira com a mesma curva. Porquê: a pessoa apontou que a animação deveria estar no acordeão de registros, não só no Select.
+- 2026-12-19: a mola (`--ease-spring`) vale só na abertura do Select e do acordeão de registros; o fechamento é um `@keyframes` espelho da abertura, de 300 ms em `ease-in`, sem sobreposição; keyframe porque o Base UI espera as animações terminarem antes de remover o elemento, e a seta do acordeão gira sem mola. Porquê: a pessoa viu o fechamento oscilando, que vinha da mola aplicada também ao recolher.
+- 2026-12-19: o Select deixa de ter animação (abertura, fechamento e opções). Pedido da pessoa. A prancha "Select · movimento" saiu do guia, porque descrevia o movimento removido. Os tokens de movimento continuam, usados pelo acordeão de registros em Horas.
+- 2026-12-19: os controles segmentados (colunas do Quadro no celular e Ativas/Arquivadas) ganham um destaque único que desliza até a opção ativa, com `--duration-slide` (350ms) e `--ease-spring`. Implementado pelo hook `src/hooks/use-segmented-indicator.ts`, sem mudar a marcação. Porquê: pedido da pessoa; o destaque deve rolar até a seleção, não trocar de uma vez.
+- 2026-12-19: no celular, "Nova coluna" sai do fim do Quadro e vai para o diálogo "Gerenciar colunas", junto de renomear, reordenar e remover. Porquê: pedido da pessoa; a criação de colunas pertence ao gerenciamento, não à lista de tarefas.
+- 2026-12-19: botões e espaçamento só em Horas e anotações: `.hours-page .button` ganha espaço entre ícone e texto e um leve encolhimento ao pressionar; o `Button` do sistema não mudou. Porquê: escolha da pessoa, que limitou o alcance a Horas.
 
 ## Open questions
+
+- Animação e Select: o Select é compartilhado e agora anima em todas as telas. Confirmar se todas aceitam a mesma duração.
+- Anotações: "Concluído agora" (destacar a nova anotação) e "Excluir" (confirmação ou desfazer) ficaram sem resposta na lista de estados.
+- Anotações: falha ao salvar ainda usa só toast; a lista de estados propôs texto de erro no próprio painel.
+- Horas: a renderização visual (desktop e celular 320px) ainda não foi conferida em tela.
+- FigCraft: os tokens da guia (coleção `echo`, modo `Dark`) batem com `src/styles.css` e `design-sync.json`. Os botões de Horas não estão no guia, porque são ajuste local da tela.
 
 - A especificação abaixo ("Design System: Echo") e os tokens do frontmatter descrevem o **tema claro**, que saiu do escopo. Reescrevê-los para o escuro ou apagar o claro de `src/styles.css`? Até decidir, vale o código.
 - As pranchas do redesign usam os valores hex dos tokens, não as variáveis ligadas. Ligar às variáveis, agora que os tokens estão no código?
@@ -158,7 +173,6 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - A especificação abaixo diz que Quadro, Horas e Faturas estão indisponíveis; hoje já há quadro, exclusão de tarefas e PDF de fatura. Atualizar o texto.
 - Do Linear, o que evitar? Sugestões: densidade pensada para equipes e menus por toda parte.
 - Atalhos de teclado (iniciar e parar o cronômetro, criar tarefa) não foram escolhidos. Ficam fora? (assumido: fora por enquanto)
-- Tokens de movimento (durações e curvas): o código ainda não tem.
 - Dois paddings de 0.1rem (pílula de etiqueta e estado vazio da coluna) ficaram fora da escala por serem ajustes ópticos. Arredondar para `--space-2xs`?
 - O Select inválido segue desenhado como "proposto": herda de `.input[aria-invalid]`, mas nenhuma tela mostra esse estado hoje.
 

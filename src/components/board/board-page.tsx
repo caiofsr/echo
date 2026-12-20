@@ -27,6 +27,7 @@ import {
 } from "./board-dialogs";
 
 import { useTimerControl } from "../../hooks/use-timer-control";
+import { useSegmentedIndicator } from "../../hooks/use-segmented-indicator";
 import { duration } from "../../lib/timer-input";
 
 type Editor =
@@ -38,6 +39,7 @@ type Editor =
   | { kind: "task-move"; task: Task };
 
 export function BoardPage() {
+  const switcherIndicator = useSegmentedIndicator<HTMLDivElement>();
   const timer = useTimerControl();
   const { data } = useSuspenseQuery(boardQueryOptions);
   const queryClient = useQueryClient();
@@ -273,6 +275,7 @@ export function BoardPage() {
       ) : (
         <>
           <div
+            ref={switcherIndicator}
             className="segmented segmented-block segmented-large board-switcher"
             role="group"
             aria-label="Coluna visível no celular"
@@ -499,11 +502,6 @@ export function BoardPage() {
               })}
             </ul>
           </div>
-          {!showArchived && (
-            <div className="mobile-only board-mobile-new-column">
-              {newColumnButton}
-            </div>
-          )}
         </>
       )}
       {editor?.kind === "column-create" && (
@@ -526,6 +524,7 @@ export function BoardPage() {
             )
           }
           onCancel={() => setEditor(null)}
+          onCreate={() => setEditor({ kind: "column-create" })}
           onNotice={announce}
         />
       )}

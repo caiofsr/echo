@@ -373,6 +373,7 @@ textarea.input {
 .select-trigger[aria-expanded="true"] .select-icon {
   transform: rotate(180deg);
 }
+/* Select menu: no motion. It appears and closes at once, like the native control. */
 .select-positioner {
   z-index: 70;
 }
@@ -397,6 +398,9 @@ textarea.input {
   outline: none;
   overflow-wrap: anywhere;
   cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 .select-item + .select-item {
   margin-top: 2px;
@@ -603,6 +607,37 @@ textarea.input {
 .segmented-large button,
 .segmented-large a {
   min-height: 2.25rem;
+}
+/* Sliding highlight: one indicator moves behind the active option. */
+.segmented[data-indicator] {
+  position: relative;
+}
+.segmented[data-indicator] > button,
+.segmented[data-indicator] > a {
+  position: relative;
+  z-index: 1;
+}
+.segmented[data-indicator] [aria-pressed="true"],
+.segmented[data-indicator] [aria-selected="true"],
+.segmented[data-indicator] [aria-current="page"] {
+  background: transparent;
+}
+.segmented-indicator {
+  position: absolute;
+  top: var(--space-2xs);
+  bottom: var(--space-2xs);
+  left: 0;
+  width: 0;
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  opacity: 0;
+  pointer-events: none;
+}
+.segmented[data-ready] .segmented-indicator {
+  transition:
+    transform var(--duration-slide) var(--ease-spring),
+    width var(--duration-slide) var(--ease-spring),
+    opacity var(--duration-enter) ease-out;
 }
 
 /* Checkbox */
