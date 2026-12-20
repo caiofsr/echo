@@ -35,6 +35,7 @@
     "--duration-enter": "200ms",
     "--duration-exit": "300ms",
     "--duration-spring": "1000ms",
+    "--duration-slide": "350ms",
     "--radius": "0.625rem",
     "--radius-sm": "6px",
     "--radius-md": "8px",

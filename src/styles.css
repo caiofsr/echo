@@ -134,6 +134,7 @@
   --duration-enter: 200ms;
   --duration-exit: 300ms;
   --duration-spring: 1000ms;
+  --duration-slide: 350ms;
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: ease-in;
   --ease-spring: linear(
