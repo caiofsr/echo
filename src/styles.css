@@ -130,6 +130,32 @@
   --shadow-overlay: 0 16px 40px rgb(0 0 0 / 0.55);
 }
 :root {
+  /* Motion: short and purposeful; the spring menu is the one exception. */
+  --duration-enter: 200ms;
+  --duration-exit: 300ms;
+  --duration-spring: 1000ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: ease-in;
+  --ease-spring: linear(
+    0,
+    0.124,
+    0.38,
+    0.645,
+    0.856,
+    0.993,
+    1.062,
+    1.083,
+    1.075,
+    1.055,
+    1.032,
+    1.014,
+    1.002,
+    0.995,
+    0.993,
+    0.994,
+    0.995,
+    1
+  );
   --font-family-sans:
     system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-family-mono: ui-monospace, monospace;

@@ -85,9 +85,10 @@
 .hours-record[data-running] {
   background: var(--running);
 }
+/* Duration and chevron sit on the bottom line, with the dates and the rate. */
 .hours-record-summary {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-md);
   width: 100%;
   min-height: 3.5rem;
@@ -156,6 +157,48 @@ button.hours-record-summary[aria-expanded="true"] {
   padding: var(--space-lg);
   border-top: 1px solid var(--divider);
 }
+/* Acordeão do registro: abre com a mola do Select; fecha com ease-in simples,
+   sem sobreposição, para o conteúdo não oscilar ao recolher. */
+.hours-record-editor {
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: sanfona-open var(--duration-spring) var(--ease-spring) both;
+}
+.hours-record-editor[data-ending-style] {
+  animation: sanfona-close var(--duration-exit) ease-in both;
+}
+@keyframes sanfona-open {
+  from {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--accordion-panel-height, auto);
+    opacity: 1;
+  }
+}
+@keyframes sanfona-close {
+  from {
+    height: var(--accordion-panel-height, auto);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+}
+/* A seta gira sem overshoot, para não voltar e ir de novo. */
+.hours-record-summary > img {
+  transition: transform var(--duration-enter) var(--ease-enter);
+}
 .hours-fieldset {
   min-width: 0;
   margin: 0;
@@ -177,28 +220,37 @@ button.hours-record-summary[aria-expanded="true"] {
 .record-notes {
   flex-basis: 100%;
   display: grid;
-  gap: var(--space-sm);
+  gap: var(--space-lg);
   min-width: 0;
 }
 .record-notes-list {
   display: grid;
-  gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* Each note is a row: time as a quiet label, text as the content, actions last. */
 .record-note {
   display: grid;
   gap: var(--space-2xs);
-  padding-top: var(--space-xs);
+  padding: var(--space-md) 0;
   border-top: 1px solid var(--divider);
+}
+.record-note:first-child {
+  padding-top: var(--space-xs);
+  border-top: 0;
 }
 .record-note-time {
   color: var(--subtle);
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.01em;
 }
 .record-note-text {
   margin: 0;
+  color: var(--foreground);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-relaxed);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -206,25 +258,68 @@ button.hours-record-summary[aria-expanded="true"] {
   color: var(--subtle);
   font-style: italic;
 }
+/* Composer and editor share one container, so typing feels like a single field. */
 .record-note-edit,
 .record-note-form {
   display: grid;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+.record-note-edit textarea,
+.record-note-form textarea {
+  min-height: 5.5rem;
 }
 .record-note-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-xs);
+}
+/* Row actions sit under the text, pulled left so their label lines up with the note. */
+.record-note > .record-note-actions {
+  margin-inline-start: calc(var(--space-md) * -1);
 }
 .record-note-count {
   justify-self: end;
   color: var(--subtle);
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+/* Buttons inside Horas (notes included): the same 44px target, with room
+   between icon and label, and a light press so taps feel acknowledged. */
+.hours-page .button {
+  gap: var(--space-xs);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
+}
+.hours-page .button:not(:disabled):active {
+  transform: scale(0.98);
 }
 .record-notes-empty {
   margin: 0;
   color: var(--subtle);
   font-size: 0.875rem;
+}
+/* Ações do registro dividem a linha inteira, como o botão do composer. */
+.hours-record-editor .form-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-2xl);
+}
+.hours-record-editor .form-actions > .button {
+  width: 100%;
+}
+/* Anotações começam abaixo das ações, com respiro e um separador próprio. */
+.hours-record-editor .record-notes {
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--divider);
 }
 .hours-loading {
   display: grid;

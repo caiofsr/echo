@@ -373,6 +373,7 @@ textarea.input {
 .select-trigger[aria-expanded="true"] .select-icon {
   transform: rotate(180deg);
 }
+/* Select menu: no motion. It appears and closes at once, like the native control. */
 .select-positioner {
   z-index: 70;
 }
@@ -397,6 +398,9 @@ textarea.input {
   outline: none;
   overflow-wrap: anywhere;
   cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 .select-item + .select-item {
   margin-top: 2px;

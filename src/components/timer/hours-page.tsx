@@ -85,6 +85,9 @@ export function HoursPage() {
     project: "",
   });
   const [expanded, setExpanded] = useState<number[]>([]);
+  // The record that is folding closed keeps its form mounted until the
+  // sanfona animation ends, so the inputs do not vanish before the panel.
+  const [closingId, setClosingId] = useState<number | null>(null);
   const [manualOpen, setManualOpen] = useState(false);
   const [includeTask, setIncludeTask] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
@@ -258,29 +261,42 @@ export function HoursPage() {
         >
           {recordSummary(record)}
         </AccordionTrigger>
-        <AccordionContent className="hours-record-editor">
-          {formProps && expanded.includes(record.id) && (
-            <>
-              <HoursRecordForm
-                {...formProps}
-                record={record}
-                onClose={() => {
-                  setExpanded([]);
-                  document
-                    .querySelector<HTMLButtonElement>(
-                      `#hours-record-${record.id}`,
-                    )
-                    ?.focus();
-                }}
-              />
-              <RecordNotes
-                recordId={record.id}
-                notes={record.notes}
-                timezone={timezone}
-                editable
-              />
-            </>
-          )}
+        <AccordionContent
+          className="hours-record-editor"
+          onAnimationEnd={(event) => {
+            // Only the panel's own closing animation, not the inner fades.
+            if (
+              event.target === event.currentTarget &&
+              event.animationName === "sanfona-close"
+            ) {
+              setClosingId(null);
+            }
+          }}
+        >
+          {formProps &&
+            (expanded.includes(record.id) || closingId === record.id) && (
+              <>
+                <HoursRecordForm
+                  {...formProps}
+                  record={record}
+                  onClose={() => {
+                    setClosingId(record.id);
+                    setExpanded([]);
+                    document
+                      .querySelector<HTMLButtonElement>(
+                        `#hours-record-${record.id}`,
+                      )
+                      ?.focus();
+                  }}
+                />
+                <RecordNotes
+                  recordId={record.id}
+                  notes={record.notes}
+                  timezone={timezone}
+                  editable
+                />
+              </>
+            )}
         </AccordionContent>
       </AccordionItem>
     );
@@ -462,7 +478,11 @@ export function HoursPage() {
           <Accordion
             className="hours-days"
             value={expanded}
-            onValueChange={(value) => setExpanded(value)}
+            onValueChange={(value) => {
+              const closed = expanded.find((id) => !value.includes(id));
+              setClosingId(closed ?? null);
+              setExpanded(value);
+            }}
           >
             {groups.map((group) => (
               <section
