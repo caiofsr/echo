@@ -502,11 +502,6 @@ export function BoardPage() {
               })}
             </ul>
           </div>
-          {!showArchived && (
-            <div className="mobile-only board-mobile-new-column">
-              {newColumnButton}
-            </div>
-          )}
         </>
       )}
       {editor?.kind === "column-create" && (
@@ -529,6 +524,7 @@ export function BoardPage() {
             )
           }
           onCancel={() => setEditor(null)}
+          onCreate={() => setEditor({ kind: "column-create" })}
           onNotice={announce}
         />
       )}

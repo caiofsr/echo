@@ -615,12 +615,14 @@ export function ColumnManagerDialog({
   columns,
   occupiedCounts,
   onCancel,
+  onCreate,
   onNotice,
   returnFocus,
 }: {
   columns: BoardColumn[];
   occupiedCounts: Map<number, number>;
   onCancel: () => void;
+  onCreate: () => void;
   onNotice: (message: string) => void;
   returnFocus: RefObject<HTMLElement | null>;
 }) {
@@ -864,6 +866,9 @@ export function ColumnManagerDialog({
           </p>
         )}
         <div className="form-actions column-manager-footer">
+          <Button variant="outline" disabled={busy} onClick={onCreate}>
+            Nova coluna
+          </Button>
           <Button variant="ghost" disabled={busy} onClick={onCancel}>
             Fechar
           </Button>
