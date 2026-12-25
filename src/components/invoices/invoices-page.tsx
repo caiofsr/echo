@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
+import { useSelector } from "@tanstack/react-store";
 import { Link } from "@tanstack/react-router";
 import {
   useMutation,
@@ -16,12 +18,13 @@ import { settingsQueryOptions } from "../../queries/settings";
 import { timerQueryOptions } from "../../queries/timer";
 import { formatCents } from "../../lib/invoice-math";
 import { duration } from "../../lib/timer-input";
-import { hoursDisplayFormatter } from "../../lib/hours-date";
+import { displayDay, hoursDisplayFormatter } from "../../lib/hours-date";
 import type {
   InvoiceIssueInput,
   InvoicePreviewInput,
 } from "../../lib/invoice-input";
 import { issueInvoice, previewInvoice } from "../../server/functions/invoices";
+import { FormField } from "../form-field";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
 import {
@@ -33,6 +36,7 @@ import {
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
+import { InvoiceDetailDialog } from "./invoice-detail-dialog";
 
 const currencyOptions = [
   { value: "BRL", label: "Real (BRL)" },
@@ -65,14 +69,27 @@ const initialForm: Form = {
   numberStart: "1",
 };
 
+/** Fields that only matter when issuing, so they keep the preview on screen. */
+const issueFields = ["paymentMethodId", "numberStart"];
+
+function invalidRange({ clientId, from, to }: Form) {
+  if (!clientId) return "Escolha um cliente cadastrado.";
+  if (!from || !to) return "Informe a data inicial e a data final do período.";
+  if (from > to)
+    return "A data inicial deve ser anterior ou igual à data final.";
+}
+
+const recordCount = (quantity: number) =>
+  quantity === 1 ? "1 registro" : `${quantity} registros`;
+const includedCount = (quantity: number) =>
+  `${recordCount(quantity)} ${quantity === 1 ? "incluído" : "incluídos"}`;
+
 export function InvoicesPage() {
   const directory = useSuspenseQuery(directoryQueryOptions);
   const invoices = useSuspenseQuery(invoicesQueryOptions);
   const settings = useSuspenseQuery(settingsQueryOptions);
   const timer = useQuery(timerQueryOptions);
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<Form>(initialForm);
-  const [message, setMessage] = useState("");
   const [descriptions, setDescriptions] = useState<Record<number, string>>({});
   const [confirmIssueOpen, setConfirmIssueOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<SavedInvoice | null>(
@@ -86,10 +103,13 @@ export function InvoicesPage() {
     onSuccess: async (issued) => {
       setConfirmIssueOpen(false);
       preview.reset();
+      setDescriptions({});
       toast.success(`Fatura ${issued.number} emitida.`);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["invoices"] }),
-        queryClient.invalidateQueries({ queryKey: ["timer"] }),
+        queryClient.invalidateQueries({
+          queryKey: invoicesQueryOptions.queryKey,
+        }),
+        queryClient.invalidateQueries({ queryKey: timerQueryOptions.queryKey }),
       ]);
     },
     onError: (error) =>
@@ -98,23 +118,45 @@ export function InvoicesPage() {
       }),
   });
 
+  const form = useForm({
+    defaultValues: initialForm,
+    validators: { onSubmit: ({ value }) => invalidRange(value) },
+    listeners: {
+      onChange: ({ fieldApi }) => {
+        emission.reset();
+        if (!issueFields.includes(fieldApi.name)) preview.reset();
+      },
+    },
+    onSubmit: ({ value }) =>
+      preview.mutate({
+        clientId: Number(value.clientId),
+        from: value.from,
+        to: value.to,
+        currency: value.currency,
+        exchangeRate: value.exchangeRate,
+        language: value.language,
+      }),
+  });
+  const values = useSelector(form.store, (state) => state.values);
+  const formError = useSelector(form.store, (state) => state.errorMap.onSubmit);
+
   const clients = directory.data.clients.filter(
     (client) => client.archiveBatch === null,
   );
   const paymentMethods = settings.data.paymentMethods;
   const selectedPaymentMethod = paymentMethods.find(
-    (method) => String(method.id) === form.paymentMethodId,
+    (method) => String(method.id) === values.paymentMethodId,
   );
   const timezone = timer.data?.preferences.timezone;
   const companyName = settings.data.company?.name;
   const selectedClientInvoices = invoices.data.filter(
-    (invoice) => invoice.clientId === Number(form.clientId),
+    (invoice) => invoice.clientId === Number(values.clientId),
   );
   const latestNumber = selectedClientInvoices.reduce(
     (latest, invoice) => Math.max(latest, invoice.number),
     0,
   );
-  const configuredNumber = Number(form.numberStart);
+  const configuredNumber = Number(values.numberStart);
   const validConfiguredNumber =
     Number.isSafeInteger(configuredNumber) && configuredNumber > 0;
   const numberToIssue = latestNumber
@@ -122,42 +164,6 @@ export function InvoicesPage() {
     : validConfiguredNumber
       ? configuredNumber
       : "—";
-
-  function update(changes: Partial<Form>) {
-    setForm((current) => ({ ...current, ...changes }));
-    setMessage("");
-    emission.reset();
-  }
-
-  function changeRange(changes: Partial<Form>) {
-    preview.reset();
-    update(changes);
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!form.clientId) {
-      setMessage("Escolha um cliente cadastrado.");
-      return;
-    }
-    if (!form.from || !form.to) {
-      setMessage("Informe a data inicial e a data final do período.");
-      return;
-    }
-    if (form.from > form.to) {
-      setMessage("A data inicial deve ser anterior ou igual à data final.");
-      return;
-    }
-    setMessage("");
-    preview.mutate({
-      clientId: Number(form.clientId),
-      from: form.from,
-      to: form.to,
-      currency: form.currency,
-      exchangeRate: form.exchangeRate,
-      language: form.language,
-    });
-  }
 
   function emissionInput(result: NonNullable<typeof preview.data>) {
     return {
@@ -167,8 +173,8 @@ export function InvoicesPage() {
       currency: result.currency,
       exchangeRate: result.exchangeRate ?? "",
       language: result.language,
-      paymentMethodId: Number(form.paymentMethodId),
-      numberStart: latestNumber ? latestNumber + 1 : Number(form.numberStart),
+      paymentMethodId: Number(values.paymentMethodId),
+      numberStart: latestNumber ? latestNumber + 1 : Number(values.numberStart),
       expectedTimezone: result.timezone,
       expectedTotalCents: result.totalCents,
       expectedLines: result.lines.map((line) => ({
@@ -180,7 +186,7 @@ export function InvoicesPage() {
   }
 
   function confirmEmission() {
-    if (!result || !form.paymentMethodId) return;
+    if (!result || !values.paymentMethodId) return;
     emission.mutate(emissionInput(result));
   }
 
@@ -203,121 +209,163 @@ export function InvoicesPage() {
       </header>
 
       <div className="invoice-layout">
-        <form className="invoice-form card" onSubmit={submit}>
+        <form
+          className="invoice-form card"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+        >
           <h2 className="section-title">Nova fatura</h2>
           <div className="invoice-form-grid">
-            <label className="field" htmlFor="invoice-client">
-              Cliente
-              <Select
-                id="invoice-client"
-                value={form.clientId}
-                onValueChange={(clientId) =>
-                  changeRange({ clientId, numberStart: "1" })
-                }
-                placeholder="Escolha um cliente"
-                options={clients.map((client) => ({
-                  value: String(client.id),
-                  label: client.name,
-                }))}
-              />
-            </label>
-            <label className="field" htmlFor="invoice-currency">
-              Moeda da fatura
-              <Select
-                id="invoice-currency"
-                value={form.currency}
-                onValueChange={(value) =>
-                  changeRange({ currency: value as Form["currency"] })
-                }
-                options={currencyOptions}
-              />
-            </label>
-            <label className="field" htmlFor="invoice-language">
-              Idioma
-              <Select
-                id="invoice-language"
-                value={form.language}
-                onValueChange={(value) =>
-                  changeRange({ language: value as Form["language"] })
-                }
-                options={languageOptions}
-              />
-            </label>
-            <label className="field" htmlFor="invoice-from">
-              De
-              <Input
-                id="invoice-from"
-                type="date"
-                value={form.from}
-                max={form.to || undefined}
-                onChange={(event) => changeRange({ from: event.target.value })}
-              />
-            </label>
-            <label className="field" htmlFor="invoice-to">
-              Até
-              <Input
-                id="invoice-to"
-                type="date"
-                value={form.to}
-                min={form.from || undefined}
-                onChange={(event) => changeRange({ to: event.target.value })}
-              />
-            </label>
-            <label className="field" htmlFor="invoice-rate">
-              Cotação
-              <Input
-                id="invoice-rate"
-                inputMode="decimal"
-                placeholder="1 USD = X BRL"
-                value={form.exchangeRate}
-                onChange={(event) =>
-                  changeRange({ exchangeRate: event.target.value })
-                }
-              />
-              <span className="field-hint">
-                Obrigatória apenas quando houver valores em outra moeda.
-              </span>
-            </label>
-            <label className="field" htmlFor="invoice-payment">
-              Dados de pagamento
-              <Select
-                id="invoice-payment"
-                value={form.paymentMethodId}
-                disabled={paymentMethods.length === 0}
-                placeholder={
-                  paymentMethods.length
-                    ? "Escolha um conjunto"
-                    : "Nenhum conjunto cadastrado"
-                }
-                options={paymentMethods.map((method) => ({
-                  value: String(method.id),
-                  label: method.label,
-                }))}
-                onValueChange={(paymentMethodId) => update({ paymentMethodId })}
-              />
-            </label>
-            <label className="field" htmlFor="invoice-number-start">
-              {latestNumber ? "Próximo número" : "Número inicial da sequência"}
-              <Input
-                id="invoice-number-start"
-                type="number"
-                min={1}
-                step={1}
-                required={!latestNumber}
-                value={
-                  latestNumber ? String(latestNumber + 1) : form.numberStart
-                }
-                disabled={latestNumber > 0}
-                onChange={(event) =>
-                  update({ numberStart: event.target.value })
-                }
-              />
-              <span className="field-hint">
-                {latestNumber
-                  ? "A sequência considera faturas emitidas e canceladas."
-                  : "Defina o próximo número após sua sequência externa, se houver."}
-              </span>
-            </label>
+            <form.Field name="clientId">
+              {(field) => (
+                <FormField label="Cliente" id="invoice-client">
+                  <Select
+                    id="invoice-client"
+                    value={field.state.value}
+                    options={clients.map((client) => ({
+                      value: String(client.id),
+                      label: client.name,
+                    }))}
+                    placeholder="Escolha um cliente"
+                    onValueChange={(clientId) => {
+                      field.handleChange(clientId);
+                      form.setFieldValue("numberStart", "1");
+                    }}
+                  />
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="currency">
+              {(field) => (
+                <FormField label="Moeda da fatura" id="invoice-currency">
+                  <Select
+                    id="invoice-currency"
+                    value={field.state.value}
+                    options={currencyOptions}
+                    onValueChange={(currency) =>
+                      field.handleChange(currency as Form["currency"])
+                    }
+                  />
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="language">
+              {(field) => (
+                <FormField label="Idioma" id="invoice-language">
+                  <Select
+                    id="invoice-language"
+                    value={field.state.value}
+                    options={languageOptions}
+                    onValueChange={(language) =>
+                      field.handleChange(language as Form["language"])
+                    }
+                  />
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="from">
+              {(field) => (
+                <FormField label="De" id="invoice-from">
+                  <Input
+                    id="invoice-from"
+                    type="date"
+                    value={field.state.value}
+                    max={values.to || undefined}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    onBlur={field.handleBlur}
+                  />
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="to">
+              {(field) => (
+                <FormField label="Até" id="invoice-to">
+                  <Input
+                    id="invoice-to"
+                    type="date"
+                    value={field.state.value}
+                    min={values.from || undefined}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    onBlur={field.handleBlur}
+                  />
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="exchangeRate">
+              {(field) => (
+                <FormField label="Cotação" id="invoice-rate">
+                  <Input
+                    id="invoice-rate"
+                    inputMode="decimal"
+                    placeholder="1 USD = X BRL"
+                    aria-describedby="invoice-rate-hint"
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    onBlur={field.handleBlur}
+                  />
+                  <p id="invoice-rate-hint" className="field-hint">
+                    Obrigatória apenas quando houver valores em outra moeda.
+                  </p>
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="paymentMethodId">
+              {(field) => (
+                <FormField label="Dados de pagamento" id="invoice-payment">
+                  <Select
+                    id="invoice-payment"
+                    value={field.state.value}
+                    options={paymentMethods.map((method) => ({
+                      value: String(method.id),
+                      label: method.label,
+                    }))}
+                    disabled={paymentMethods.length === 0}
+                    placeholder={
+                      paymentMethods.length
+                        ? "Escolha um conjunto"
+                        : "Nenhum conjunto cadastrado"
+                    }
+                    onValueChange={field.handleChange}
+                  />
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="numberStart">
+              {(field) => (
+                <FormField
+                  label={
+                    latestNumber
+                      ? "Próximo número"
+                      : "Número inicial da sequência"
+                  }
+                  id="invoice-number-start"
+                >
+                  <Input
+                    id="invoice-number-start"
+                    type="number"
+                    min={1}
+                    step={1}
+                    required={!latestNumber}
+                    aria-describedby="invoice-number-hint"
+                    value={
+                      latestNumber
+                        ? String(latestNumber + 1)
+                        : field.state.value
+                    }
+                    disabled={latestNumber > 0}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    onBlur={field.handleBlur}
+                  />
+                  <p id="invoice-number-hint" className="field-hint">
+                    {latestNumber
+                      ? "A sequência considera faturas emitidas e canceladas."
+                      : "Defina o próximo número após sua sequência externa, se houver."}
+                  </p>
+                </FormField>
+              )}
+            </form.Field>
           </div>
 
           {paymentMethods.length === 0 && (
@@ -332,9 +380,9 @@ export function InvoicesPage() {
             </p>
           )}
 
-          {message && (
+          {formError && (
             <p role="alert" className="form-error">
-              {message}
+              {formError}
             </p>
           )}
           {preview.isError && (
@@ -376,7 +424,8 @@ export function InvoicesPage() {
                   <div>
                     <h2 id="invoice-preview-heading">Prévia</h2>
                     <p>
-                      {result.clientName} · {result.from} a {result.to}
+                      {result.clientName} · {displayDay(result.from)} a{" "}
+                      {displayDay(result.to)}
                       {companyName && ` · emitida por ${companyName}`}
                       {` · Idioma: ${result.language === "en" ? "English" : "Português"}`}
                     </p>
@@ -417,9 +466,7 @@ export function InvoicesPage() {
                           </strong>
                         </header>
                         <p className="field-hint">
-                          {line.recordIds.length === 1
-                            ? "1 registro incluído"
-                            : `${line.recordIds.length} registros incluídos`}
+                          {includedCount(line.recordIds.length)}
                         </p>
                         <label
                           className="field invoice-line-description"
@@ -447,11 +494,7 @@ export function InvoicesPage() {
                 )}
 
                 <div className="invoice-total">
-                  <span>
-                    {result.includedCount === 1
-                      ? "1 registro incluído"
-                      : `${result.includedCount} registros incluídos`}
-                  </span>
+                  <span>{includedCount(result.includedCount)}</span>
                   <strong>
                     {formatCents(result.totalCents, result.currency)}
                   </strong>
@@ -460,7 +503,7 @@ export function InvoicesPage() {
                   <Button
                     type="button"
                     disabled={
-                      !form.paymentMethodId ||
+                      !values.paymentMethodId ||
                       result.lines.length === 0 ||
                       emission.isPending ||
                       (!latestNumber && !validConfiguredNumber)
@@ -469,7 +512,7 @@ export function InvoicesPage() {
                   >
                     Emitir fatura
                   </Button>
-                  {!form.paymentMethodId && (
+                  {!values.paymentMethodId && (
                     <span className="field-hint">
                       Escolha os dados de pagamento para emitir.
                     </span>
@@ -540,7 +583,8 @@ export function InvoicesPage() {
                       <span>
                         {invoice.periodFrom && invoice.periodTo && (
                           <>
-                            {invoice.periodFrom} a {invoice.periodTo}
+                            {displayDay(invoice.periodFrom)} a{" "}
+                            {displayDay(invoice.periodTo)}
                           </>
                         )}
                       </span>
@@ -589,7 +633,8 @@ export function InvoicesPage() {
             <div className="invoice-confirm-summary">
               <strong>{result.clientName}</strong>
               <span>
-                {result.from} a {result.to} · {result.includedCount} registros
+                {displayDay(result.from)} a {displayDay(result.to)} ·{" "}
+                {recordCount(result.includedCount)}
               </span>
               <strong>{formatCents(result.totalCents, result.currency)}</strong>
               {companyName && <span>Emitida por {companyName}</span>}
@@ -631,107 +676,10 @@ export function InvoicesPage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={selectedInvoice !== null}
-        onOpenChange={(open) => !open && setSelectedInvoice(null)}
-      >
-        {selectedInvoice && (
-          <DialogContent className="dialog-wide invoice-detail-dialog">
-            <DialogTitle>Fatura {selectedInvoice.number}</DialogTitle>
-            <DialogDescription>
-              Emitida em{" "}
-              {new Date(selectedInvoice.issuedAt * 1000).toLocaleString(
-                "pt-BR",
-              )}{" "}
-              {selectedInvoice.periodFrom && selectedInvoice.periodTo && (
-                <>
-                  · {selectedInvoice.periodFrom} a {selectedInvoice.periodTo} (
-                  {selectedInvoice.timezone})
-                </>
-              )}
-            </DialogDescription>
-            <div className="invoice-detail-parties">
-              <section>
-                <h3>Cliente</h3>
-                <strong>
-                  {selectedInvoice.clientSnapshot?.name ??
-                    `Cliente #${selectedInvoice.clientId}`}
-                </strong>
-                {selectedInvoice.clientSnapshot?.legalName && (
-                  <span>{selectedInvoice.clientSnapshot.legalName}</span>
-                )}
-                {selectedInvoice.clientSnapshot?.taxId && (
-                  <span>{selectedInvoice.clientSnapshot.taxId}</span>
-                )}
-                {selectedInvoice.clientSnapshot?.address && (
-                  <span>{selectedInvoice.clientSnapshot.address}</span>
-                )}
-              </section>
-              <section>
-                <h3>Emitente</h3>
-                {selectedInvoice.companySnapshot ? (
-                  <>
-                    <strong>{selectedInvoice.companySnapshot.name}</strong>
-                    {selectedInvoice.companySnapshot.taxId && (
-                      <span>{selectedInvoice.companySnapshot.taxId}</span>
-                    )}
-                    {selectedInvoice.companySnapshot.address && (
-                      <span>{selectedInvoice.companySnapshot.address}</span>
-                    )}
-                    {selectedInvoice.companySnapshot.phone && (
-                      <span>{selectedInvoice.companySnapshot.phone}</span>
-                    )}
-                  </>
-                ) : (
-                  <span>Dados da empresa não cadastrados na emissão.</span>
-                )}
-              </section>
-            </div>
-            {selectedInvoice.paymentSnapshot && (
-              <section className="invoice-detail-payment">
-                <h3>Pagamento · {selectedInvoice.paymentSnapshot.label}</h3>
-                <p>{selectedInvoice.paymentSnapshot.instructions}</p>
-              </section>
-            )}
-            {selectedInvoice.exchangeRate && (
-              <p>1 USD = {selectedInvoice.exchangeRate} BRL</p>
-            )}
-            <ul className="invoice-detail-lines">
-              {selectedInvoice.lines.map((line) => (
-                <li key={line.projectId}>
-                  <div>
-                    <strong>{line.serviceDescription}</strong>
-                    <span>
-                      {line.projectName} · {duration(line.hoursSeconds)}
-                    </span>
-                  </div>
-                  <strong>
-                    {formatCents(line.subtotalCents, selectedInvoice.currency)}
-                  </strong>
-                </li>
-              ))}
-            </ul>
-            <div className="invoice-total">
-              <strong>Total</strong>
-              <strong>
-                {formatCents(
-                  selectedInvoice.totalCents,
-                  selectedInvoice.currency,
-                )}
-              </strong>
-            </div>
-            <div>
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<a href={`/api/invoices/${selectedInvoice.id}/pdf`} />}
-              >
-                Baixar PDF
-              </Button>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
+      <InvoiceDetailDialog
+        invoice={selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+      />
     </section>
   );
 }

@@ -36,6 +36,7 @@
 /* Lists inside the cards */
 .directory-list,
 .payment-method-list {
+  position: relative;
   display: grid;
   gap: var(--space-sm);
   margin: 0;
@@ -156,22 +157,24 @@
   .settings-form-wide {
     grid-column: auto;
   }
+  .settings-section .card-head > :first-child {
+    flex-basis: 14rem;
+  }
   .directory-list > li:has(.directory-rate) {
     flex-wrap: wrap;
   }
   .directory-list > li:has(.directory-rate) .directory-copy {
     flex-basis: 100%;
   }
+  .directory-list > li:has(.directory-rate) {
+    row-gap: 0;
+  }
   .directory-rate {
-    order: 1;
+    flex: 1;
     text-align: left;
   }
   .directory-rate > span {
-    display: inline;
-  }
-  .directory-list > li:has(.directory-rate) .directory-actions {
-    order: 2;
-    margin-left: auto;
+    display: inline-block;
   }
   .directory-actions .button {
     padding-inline: var(--space-sm);

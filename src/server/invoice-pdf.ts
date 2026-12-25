@@ -1,7 +1,5 @@
-import fontkit from "@pdf-lib/fontkit";
-import boldFontUrl from "dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf?inline";
-import fontUrl from "dejavu-fonts-ttf/ttf/DejaVuSans.ttf?inline";
-import { PDFDocument, PageSizes, rgb, type PDFFont } from "pdf-lib";
+import { PDFDocument, PageSizes, rgb } from "pdf-lib";
+import { embedFonts, wrapText } from "../lib/pdf-text";
 import { duration } from "../lib/timer-input";
 import type { IssuedInvoice } from "./invoices";
 
@@ -38,30 +36,6 @@ const labels = {
   },
 };
 
-function wrap(text: string, font: PDFFont, size: number, width: number) {
-  return text.split(/\r\n?|\n/).flatMap((paragraph) => {
-    const lines: string[] = [];
-    let line = "";
-    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      const next = line ? `${line} ${word}` : word;
-      if (font.widthOfTextAtSize(next, size) <= width) {
-        line = next;
-        continue;
-      }
-      if (line) lines.push(line);
-      line = "";
-      for (const character of word) {
-        if (font.widthOfTextAtSize(line + character, size) > width && line) {
-          lines.push(line);
-          line = "";
-        }
-        line += character;
-      }
-    }
-    return [...lines, line];
-  });
-}
-
 export async function createInvoicePdf(invoice: IssuedInvoice) {
   const copy = labels[invoice.language];
   const title = `${copy.title} ${invoice.number}`;
@@ -86,15 +60,7 @@ export async function createInvoicePdf(invoice: IssuedInvoice) {
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
   pdf.setLanguage(copy.locale);
-  pdf.registerFontkit(fontkit);
-  const embed = (url: string) =>
-    pdf.embedFont(Buffer.from(url.slice(url.indexOf(",") + 1), "base64"), {
-      subset: true,
-    });
-  const [regular, bold] = await Promise.all([
-    embed(fontUrl),
-    embed(boldFontUrl),
-  ]);
+  const { regular, bold } = await embedFonts(pdf);
 
   const [width, height] = PageSizes.A4;
   const margin = 48;
@@ -149,12 +115,12 @@ export async function createInvoicePdf(invoice: IssuedInvoice) {
     ensureSpace(46);
     draw(copy.payment, margin, 10, green, bold);
     y -= 19;
-    for (const line of wrap(label, bold, 12, bodyWidth)) {
+    for (const line of wrapText(label, bold, 12, bodyWidth)) {
       ensureSpace(14);
       draw(line, margin, 12, ink, bold);
       y -= 17;
     }
-    for (const line of wrap(instructions, regular, 11, bodyWidth)) {
+    for (const line of wrapText(instructions, regular, 11, bodyWidth)) {
       ensureSpace(14);
       draw(line, margin);
       y -= 15;
@@ -219,13 +185,13 @@ export async function createInvoicePdf(invoice: IssuedInvoice) {
       return {
         x,
         lines: [
-          ...wrap(name, bold, 13, columnWidth).map((line) => ({
+          ...wrapText(name, bold, 13, columnWidth).map((line) => ({
             line,
             isName: true,
           })),
           ...details.flatMap((detail) =>
             detail
-              ? wrap(detail, regular, 10, columnWidth).map((line) => ({
+              ? wrapText(detail, regular, 10, columnWidth).map((line) => ({
                   line,
                   isName: false,
                 }))
@@ -267,11 +233,11 @@ export async function createInvoicePdf(invoice: IssuedInvoice) {
   };
   let needsTableHeading = true;
   for (const item of invoice.lines) {
-    const project = wrap(item.projectName, bold, 11, projectWidth);
+    const project = wrapText(item.projectName, bold, 11, projectWidth);
     const description =
       item.serviceDescription === item.projectName
         ? []
-        : wrap(item.serviceDescription, regular, 10, projectWidth);
+        : wrapText(item.serviceDescription, regular, 10, projectWidth);
     const rowHeight = (project.length + description.length) * 15 + 14;
     const headingHeight = needsTableHeading ? 31 : 0;
     const availableOnNewPage = height - margin * 2 - 58;

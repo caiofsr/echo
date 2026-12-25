@@ -11,6 +11,8 @@ import { saveTimerPreferences } from "../../server/functions/timer";
 import { useUnsavedChanges } from "../../hooks/use-unsaved-changes";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { Select } from "../ui/select";
+import { FormField } from "../form-field";
 import type { Preferences } from "../../lib/timer-input";
 
 export function TimerPreferences() {
@@ -34,6 +36,12 @@ export function TimerPreferences() {
     </section>
   );
 }
+
+const currencyOptions = [
+  { value: "BRL", label: "BRL · Real" },
+  { value: "USD", label: "USD · Dólar americano" },
+];
+
 const formValues = (preferences: Preferences) => ({
   hourlyRate: hourlyRateInputValue(preferences.hourlyRateCents),
   currency: preferences.currency,
@@ -105,19 +113,17 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
         </form.Field>
         <form.Field name="currency">
           {(field) => (
-            <label className="field">
-              Moeda padrão
-              <select
-                className="input native-select"
+            <FormField label="Moeda padrão" id="preferences-currency">
+              <Select
+                id="preferences-currency"
                 value={field.state.value}
-                onChange={(e) =>
-                  field.handleChange(e.target.value === "USD" ? "USD" : "BRL")
-                }
-              >
-                <option value="BRL">BRL</option>
-                <option value="USD">USD</option>
-              </select>
-            </label>
+                options={currencyOptions}
+                onValueChange={(currency) => {
+                  if (currency === "BRL" || currency === "USD")
+                    field.handleChange(currency);
+                }}
+              />
+            </FormField>
           )}
         </form.Field>
         <form.Field name="timezone">
@@ -134,14 +140,6 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
             </label>
           )}
         </form.Field>
-        <Button
-          type="submit"
-          variant="outline"
-          className="button-block"
-          disabled={mutation.isPending || !dirty}
-        >
-          Salvar preferências
-        </Button>
         {mutation.error && (
           <p className="form-error" role="alert">
             {mutation.error.message}
@@ -152,6 +150,15 @@ function PreferencesForm({ initial }: { initial: Preferences }) {
             Preferências salvas.
           </p>
         )}
+        <div className="form-actions">
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={mutation.isPending || !dirty}
+          >
+            {mutation.isPending ? "Salvando…" : "Salvar preferências"}
+          </Button>
+        </div>
       </form>
     </section>
   );

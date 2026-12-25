@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
 import { EchoIcon } from "../ui/icons";
+import { useListMotion } from "../../hooks/use-list-motion";
 import { directoryQueryOptions } from "../../queries/directory";
 import { formatHourlyRate } from "../../lib/directory-input";
 import { ClientForm, ProjectForm } from "./directory-forms";
@@ -15,6 +16,8 @@ type Editor = { kind: "client" | "project"; id?: number } | null;
 export function DirectoryPage() {
   const { data } = useSuspenseQuery(directoryQueryOptions);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const clientList = useListMotion<HTMLUListElement>();
+  const projectList = useListMotion<HTMLUListElement>();
   const [editor, setEditor] = useState<Editor>(null);
   const [archiveTarget, setArchiveTarget] = useState<ArchiveTarget | null>(
     null,
@@ -97,9 +100,13 @@ export function DirectoryPage() {
               compact
             />
           ) : (
-            <ul className="directory-list" aria-label="Clientes cadastrados">
+            <ul
+              ref={clientList}
+              className="directory-list"
+              aria-label="Clientes cadastrados"
+            >
               {clients.map((client) => (
-                <li key={client.id}>
+                <li key={client.id} data-motion-id={client.id}>
                   <div className="directory-copy">
                     <h3>{client.name}</h3>
                     {client.legalName && <p>{client.legalName}</p>}
@@ -189,9 +196,13 @@ export function DirectoryPage() {
               compact
             />
           ) : (
-            <ul className="directory-list" aria-label="Projetos cadastrados">
+            <ul
+              ref={projectList}
+              className="directory-list"
+              aria-label="Projetos cadastrados"
+            >
               {projects.map((project) => (
-                <li key={project.id}>
+                <li key={project.id} data-motion-id={project.id}>
                   <div className="directory-copy">
                     <h3>{project.name}</h3>
                     <p>{clientNames.get(project.clientId)}</p>

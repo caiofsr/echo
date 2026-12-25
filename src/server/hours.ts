@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import * as v from "valibot";
 import type { Database } from "../db/connection";
+import { hasValidInvoice } from "./invoices";
 import {
   timeRecordInputSchema,
   type TimeRecordInput,
@@ -36,11 +37,7 @@ export async function saveTimeRecord(
   const owner = sql`COALESCE((SELECT client_id FROM project WHERE id = ${projectId}), ${clientId})`;
 
   const sameAssociation = sql`project_id IS ${projectId} AND client_id IS ${clientId}`;
-  const notInvoiced = sql`NOT EXISTS (
-    SELECT 1 FROM invoice_record ir
-    JOIN invoice i ON i.id = ir.invoice_id
-    WHERE ir.record_id = time_record.id AND i.cancelled_at IS NULL
-  )`;
+  const notInvoiced = sql`NOT ${hasValidInvoice(sql`time_record.id`)}`;
 
   // SQLite evaluates the guards and writes in one statement, even across connections.
   const changed =
@@ -84,10 +81,9 @@ export async function saveTimeRecord(
       "Confira se a tarefa, o projeto e o cliente selecionados são válidos.",
     );
   if (id !== undefined) {
-    const [invoiced] = await db.all(sql`SELECT 1
-      FROM invoice_record ir
-      JOIN invoice i ON i.id = ir.invoice_id
-      WHERE ir.record_id = ${id} AND i.cancelled_at IS NULL LIMIT 1`);
+    const [invoiced] = await db.all(
+      sql`SELECT 1 WHERE ${hasValidInvoice(sql`${id}`)}`,
+    );
     if (invoiced)
       return fail(
         "Este registro está vinculado a uma fatura válida e não pode ser alterado.",

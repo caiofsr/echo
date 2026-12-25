@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 import {
+  displayDay,
   filterHours,
+  groupByDay,
   hoursDateFormatter,
   hoursTimestamp,
 } from "../src/lib/hours-date";
@@ -603,4 +605,39 @@ test("edições simultâneas de linhas diferentes não criam sobreposição", as
   expect(changes.find(({ ok }) => !ok)).toMatchObject({
     conflict: { id: changes[0].ok ? earlier.id : later.id },
   });
+});
+
+test("agrupa por dia local e chama de Ontem o dia anterior mesmo quando ele tem 25 horas", () => {
+  const at = (iso: string) => Date.parse(iso) / 1000;
+  const record = (start: string, end: string | null) => ({
+    startedAt: at(start),
+    endedAt: end === null ? null : at(end),
+  });
+  // New York set the clock back on 2026-11-01, so 24 hours before 23:30 on that
+  // day is still the same day.
+  const now = at("2026-11-02T04:30:00Z");
+  const groups = groupByDay(
+    [
+      record("2026-11-02T04:00:00Z", null),
+      record("2026-11-01T14:00:00Z", "2026-11-01T15:00:00Z"),
+      record("2026-10-31T14:00:00Z", "2026-10-31T14:30:00Z"),
+      record("2026-10-20T14:00:00Z", "2026-10-20T14:10:00Z"),
+    ],
+    "America/New_York",
+    now,
+  );
+  expect(groups.map(({ key, seconds }) => [key, seconds])).toEqual([
+    ["2026-11-01", 5400],
+    ["2026-10-31", 1800],
+    ["2026-10-20", 600],
+  ]);
+  expect(groups.map(({ label }) => label.split(" · ").length)).toEqual([
+    2, 2, 1,
+  ]);
+  expect(groups[0].label).toStartWith("Hoje · ");
+  expect(groups[1].label).toStartWith("Ontem · ");
+});
+
+test("mostra um dia do calendário no formato brasileiro", () => {
+  expect(displayDay("2026-01-09")).toBe("09/01/2026");
 });

@@ -1,18 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { choose, enter, prepare } from "./helpers";
 
 test("confirma o período ao arquivar um Cliente e restaura o trabalho pelo filtro", async ({
   page,
   request,
 }) => {
-  for (const fixture of ["board", "directory", "rate-limit"])
-    expect(
-      (await request.post(`http://127.0.0.1:4319/reset-${fixture}`)).status(),
-    ).toBe(204);
+  await prepare(request, "reset-board", "reset-directory", "reset-rate-limit");
   await page.goto("/clients");
-  await page
-    .getByLabel("Senha pessoal")
-    .fill("senha pessoal de teste no navegador");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   const dialog = page.getByRole("dialog");
   const save = async () => {
     await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
@@ -23,9 +18,7 @@ test("confirma o período ao arquivar um Cliente e restaura o trabalho pelo filt
   await save();
   await page.getByRole("button", { name: "Novo projeto" }).click();
   await dialog.getByLabel("Nome do projeto").fill("Catálogo");
-  await dialog
-    .getByRole("combobox", { name: "Cliente" })
-    .selectOption({ label: "Oficina" });
+  await choose(dialog, "Cliente", "Oficina");
   await dialog.getByLabel("Valor de hora").fill("120");
   await save();
 

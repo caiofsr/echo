@@ -2,6 +2,11 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import * as v from "valibot";
+import {
+  clientInputSchema,
+  projectInputSchema,
+} from "../src/lib/directory-input";
 import { migrateDatabase, openDatabase } from "../src/db/connection";
 import { createDirectoryStore } from "../src/server/directory";
 
@@ -256,9 +261,7 @@ test("valor de hora alto mantém centavos na edição e exibição", async () =>
   expect(updated.hourlyRateCents).toBe(9007199254740990);
 });
 
-test("valida tipos, identificadores e moeda na fronteira de entrada", async () => {
-  const { parseClientInput, parseProjectInput } =
-    await import("../src/lib/directory-input");
+test("valida tipos, identificadores e moeda na fronteira de entrada", () => {
   for (const input of [
     null,
     [],
@@ -267,13 +270,13 @@ test("valida tipos, identificadores e moeda na fronteira de entrada", async () =
     { ...clientInput, id: -1, version: 1 },
     { ...clientInput, taxId: 42 },
   ]) {
-    expect(() => parseClientInput(input)).toThrow();
+    expect(() => v.parse(clientInputSchema, input)).toThrow();
   }
   for (const input of [
     null,
     { name: "Projeto", clientId: 1, hourlyRate: "10", currency: "EUR" },
     { name: "Projeto", clientId: 1.5, hourlyRate: "10", currency: "BRL" },
   ]) {
-    expect(() => parseProjectInput(input)).toThrow();
+    expect(() => v.parse(projectInputSchema, input)).toThrow();
   }
 });

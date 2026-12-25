@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import * as v from "valibot";
 import type { Database } from "../db/connection";
 import {
   boardColumn,
@@ -9,17 +10,27 @@ import {
   timerState,
 } from "../db/schema";
 import {
-  parseColumnInput,
-  parseTaskInput,
-  parseTaskDeletionInput,
-  parseTaskDeletionPreviewInput,
-  parseTaskMoveInput,
+  columnInputSchema,
+  taskInputSchema,
+  taskDeletionInputSchema,
+  taskDeletionPreviewInputSchema,
+  taskMoveInputSchema,
   type ColumnInput,
   type TaskDeletionInput,
   type TaskDeletionPreviewInput,
   type TaskInput,
   type TaskMoveInput,
 } from "../lib/board-input";
+import { hasValidInvoice } from "./invoices";
+
+// A concurrent writer holding the database is a conflict the person can retry.
+function isWriteConflict(error: unknown) {
+  for (let cause = error; cause instanceof Error; cause = cause.cause) {
+    if ("code" in cause && /^SQLITE_(BUSY|LOCKED)/.test(String(cause.code)))
+      return true;
+  }
+  return false;
+}
 
 // As posições únicas por coluna (índice unique) exigem folga durante o
 // resequenciamento; qualquer quadro pessoal fica muito abaixo desta marca.
@@ -76,7 +87,7 @@ export function createBoardStore(db: Database, clock = Date.now) {
     },
 
     async saveColumn(input: ColumnInput) {
-      const { id, version, ...parsed } = parseColumnInput(input);
+      const { id, version, ...parsed } = v.parse(columnInputSchema, input);
       if (id === undefined) {
         const created = await db.transaction(async (tx) => {
           const [highest] = await tx
@@ -154,7 +165,7 @@ export function createBoardStore(db: Database, clock = Date.now) {
     },
 
     async saveTask(input: TaskInput) {
-      const { id, version, ...parsed } = parseTaskInput(input);
+      const { id, version, ...parsed } = v.parse(taskInputSchema, input);
       await verifyColumn(parsed.columnId);
       await verifyProject(parsed.projectId);
       const values = {
@@ -217,7 +228,7 @@ export function createBoardStore(db: Database, clock = Date.now) {
     },
 
     async prepareTaskDeletion(input: TaskDeletionPreviewInput) {
-      const { id, version } = parseTaskDeletionPreviewInput(input);
+      const { id, version } = v.parse(taskDeletionPreviewInputSchema, input);
       const [task] = await db
         .select()
         .from(boardTask)
@@ -234,11 +245,7 @@ export function createBoardStore(db: Database, clock = Date.now) {
             id: timeRecord.id,
             version: timeRecord.version,
             endedAt: timeRecord.endedAt,
-            isInvoiced: sql<number>`EXISTS (
-              SELECT 1 FROM invoice_record ir
-              JOIN invoice i ON i.id = ir.invoice_id
-              WHERE ir.record_id = time_record.id AND i.cancelled_at IS NULL
-            )`,
+            isInvoiced: hasValidInvoice(sql`time_record.id`),
           })
           .from(timeRecord)
           .where(eq(timeRecord.taskId, id))
@@ -265,8 +272,10 @@ export function createBoardStore(db: Database, clock = Date.now) {
     },
 
     async deleteTask(input: TaskDeletionInput) {
-      const { id, version, timerVersion, records, deleteHours } =
-        parseTaskDeletionInput(input);
+      const { id, version, timerVersion, records, deleteHours } = v.parse(
+        taskDeletionInputSchema,
+        input,
+      );
       const expectedRecords = records
         .map((record) => ({
           id: record.id,
@@ -298,11 +307,7 @@ export function createBoardStore(db: Database, clock = Date.now) {
             .select({
               id: timeRecord.id,
               version: timeRecord.version,
-              isInvoiced: sql<number>`EXISTS (
-                SELECT 1 FROM invoice_record ir
-                JOIN invoice i ON i.id = ir.invoice_id
-                WHERE ir.record_id = time_record.id AND i.cancelled_at IS NULL
-              )`,
+              isInvoiced: hasValidInvoice(sql`time_record.id`),
             })
             .from(timeRecord)
             .where(eq(timeRecord.taskId, id))
@@ -337,6 +342,13 @@ export function createBoardStore(db: Database, clock = Date.now) {
               )
               .returning({ id: timeRecord.id });
             if (!stopped) return { status: "conflict" } as const;
+          } else if (currentRecords.length) {
+            // Stopping advances the timer revision by trigger. Without a stop,
+            // advance it here so a concurrent resume cannot reuse this task.
+            await tx
+              .update(timerState)
+              .set({ version: sql`${timerState.version} + 1` })
+              .where(eq(timerState.id, 1));
           }
 
           for (const record of currentRecords) {
@@ -376,14 +388,17 @@ export function createBoardStore(db: Database, clock = Date.now) {
           return { status: "deleted" } as const;
         });
       } catch (error) {
-        if (error === finalWriteConflict)
+        if (error === finalWriteConflict || isWriteConflict(error))
           return { status: "conflict" } as const;
         throw error;
       }
     },
 
     async moveTask(input: TaskMoveInput) {
-      const { taskId, columnId, position } = parseTaskMoveInput(input);
+      const { taskId, columnId, position } = v.parse(
+        taskMoveInputSchema,
+        input,
+      );
       await verifyColumn(columnId);
       await db.transaction(async (tx) => {
         const [task] = await tx

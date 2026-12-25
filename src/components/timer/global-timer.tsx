@@ -1,7 +1,7 @@
 import { useTimerControl } from "../../hooks/use-timer-control";
 import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import { duration } from "../../lib/timer-input";
+import { useEffect } from "react";
+import { LiveDuration } from "./live-duration";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
@@ -111,11 +111,17 @@ export function GlobalTimer() {
       <div className="timer-row">
         <span className="timer-live">
           {active && <span className="timer-dot mobile-only" />}
-          <TimerDigits
-            key={query.dataUpdatedAt}
-            initial={data ? elapsed : null}
-            running={Boolean(active)}
-          />
+          <span className="timer-digits" aria-label="Tempo em andamento">
+            {data ? (
+              <LiveDuration
+                key={query.dataUpdatedAt}
+                seconds={elapsed}
+                running={Boolean(active)}
+              />
+            ) : (
+              "—:—:—"
+            )}
+          </span>
         </span>
         <div className="timer-controls">
           {active ? (
@@ -147,28 +153,5 @@ export function GlobalTimer() {
         </p>
       )}
     </section>
-  );
-}
-
-function TimerDigits({
-  initial,
-  running,
-}: {
-  initial: number | null;
-  running: boolean;
-}) {
-  const [baseline] = useState(() => performance.now());
-  const [tick, setTick] = useState(baseline);
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => setTick(performance.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [running]);
-  return (
-    <span className="timer-digits" aria-label="Tempo em andamento">
-      {initial === null
-        ? "—:—:—"
-        : duration(initial + (running ? (tick - baseline) / 1000 : 0))}
-    </span>
   );
 }

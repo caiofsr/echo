@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { validate } from "../../lib/validate";
 import { requireSessionMiddleware } from "../middleware/auth";
 import {
   clientInputSchema,
@@ -19,13 +20,13 @@ export const getDirectory = createServerFn({ method: "GET" })
   });
 export const saveClient = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(clientInputSchema)
+  .validator(validate(clientInputSchema))
   .handler(async ({ data }) => {
     return createDirectoryStore(db).saveClient(data);
   });
 export const saveProject = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(projectInputSchema)
+  .validator(validate(projectInputSchema))
   .handler(async ({ data }) => {
     return createDirectoryStore(db).saveProject(data);
   });

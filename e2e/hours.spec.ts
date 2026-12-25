@@ -1,21 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-
-const control = `http://127.0.0.1:${process.env.ECHO_TEST_CONTROL_PORT ?? "4319"}`;
+import { choose, enter, prepare } from "./helpers";
 
 test("lança, corrige e filtra registros de horas", async ({
   page,
   request,
 }, testInfo) => {
-  expect((await request.post(`${control}/reset-rate-limit`)).status()).toBe(
-    204,
-  );
-  expect((await request.post(`${control}/reset-directory`)).status()).toBe(204);
+  await prepare(request, "reset-rate-limit", "reset-directory");
   await page.goto("/hours");
-  await page
-    .getByLabel("Senha pessoal")
-    .fill("senha pessoal de teste no navegador");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
 
   const clientName = `Estúdio ${testInfo.project.name}`;
   const projectName = `Protótipo ${testInfo.project.name}`;
@@ -27,9 +20,7 @@ test("lança, corrige e filtra registros de horas", async ({
   await expect(cadastro).toBeHidden();
   await page.getByRole("button", { name: "Novo projeto" }).click();
   await cadastro.getByLabel("Nome do projeto").fill(projectName);
-  await cadastro
-    .getByLabel("Cliente", { exact: false })
-    .selectOption({ label: clientName });
+  await choose(cadastro, "Cliente", clientName);
   await cadastro.getByLabel("Valor de hora").fill("175,50");
   await cadastro.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(cadastro).toBeHidden();

@@ -1,18 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { enter, prepare } from "./helpers";
 
 test("confere o destino das horas e exclui uma Tarefa em andamento", async ({
   page,
   request,
 }) => {
-  for (const fixture of ["board", "rate-limit"])
-    expect(
-      (await request.post(`http://127.0.0.1:4319/reset-${fixture}`)).status(),
-    ).toBe(204);
+  await prepare(request, "reset-board", "reset-rate-limit");
   await page.goto("/");
-  await page
-    .getByLabel("Senha pessoal")
-    .fill("senha pessoal de teste no navegador");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
 
   const dialog = page.getByRole("dialog");
   const save = async () => {
@@ -25,6 +20,7 @@ test("confere o destino das horas e exclui uma Tarefa em andamento", async ({
   await page.getByRole("button", { name: "Adicionar tarefa" }).click();
   const title = "Revisar catálogo";
   await dialog.getByLabel("Título").fill(title);
+  await dialog.getByLabel("Descrição").fill("Período preservado");
   await save();
   await page.getByRole("button", { name: `Iniciar ${title}` }).click();
   const timer = page.getByRole("region", { name: "Cronômetro global" });
@@ -36,6 +32,7 @@ test("confere o destino das horas e exclui uma Tarefa em andamento", async ({
   await expect(dialog).toContainText(
     "O cronômetro está contando nesta tarefa.",
   );
+  await expect(dialog).toContainText("1 registro de horas está associado");
   await dialog.getByRole("button", { name: "Apagar as horas" }).click();
   await dialog.getByRole("button", { name: "Continuar" }).click();
   await expect(dialog).toContainText("O período atual será encerrado");
@@ -79,12 +76,17 @@ test("confere o destino das horas e exclui uma Tarefa em andamento", async ({
     .click();
   await expect(dialog).not.toBeVisible();
   await expect(task).toHaveCount(0);
+  // Without the Tarefa there is nothing to resume but free work.
   await expect(
-    timer.getByRole("button", { name: "Iniciar", exact: true }),
+    timer.getByRole("button", { name: "Retomar trabalho livre" }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Horas", exact: true }).click();
-  await expect(
-    page.locator(".hours-record").filter({ hasText: title }),
-  ).toHaveCount(2);
+  const records = page.locator(".hours-record");
+  await expect(records).toHaveCount(2);
+  for (const record of await records.all()) {
+    await expect(record).toContainText("Período preservado");
+    await expect(record).toContainText("Sem projeto");
+    await expect(record).not.toContainText(title);
+  }
 });

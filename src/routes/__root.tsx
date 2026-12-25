@@ -1,4 +1,5 @@
 import { TooltipProvider } from "../components/ui/tooltip";
+import { Button } from "../components/ui/button";
 import { EmptyState } from "../components/ui/empty-state";
 import { Toaster } from "../components/ui/sonner";
 import {
@@ -6,9 +7,10 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useRouter,
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import styles from "../styles.css?url";
 import { owlee } from "../config/observability";
 import { reportError } from "../lib/error-tracking";
@@ -39,6 +41,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
       ],
     }),
+    // The shell also wraps the error and not-found screens below.
+    shellComponent: Shell,
     component: Root,
     notFoundComponent: () => (
       <main className="reauth">
@@ -59,6 +63,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   },
 );
 function RootError({ error }: { error: unknown }) {
+  const router = useRouter();
   useEffect(() => reportError(error), [error]);
   return (
     <main className="reauth">
@@ -68,9 +73,9 @@ function RootError({ error }: { error: unknown }) {
         description="Confira sua conexão e tente novamente."
         headingLevel={1}
         actions={
-          <a className="button button-primary" href="/">
+          <Button onClick={() => void router.invalidate()}>
             Tentar novamente
-          </a>
+          </Button>
         }
       />
     </main>
@@ -78,14 +83,19 @@ function RootError({ error }: { error: unknown }) {
 }
 function Root() {
   return (
+    <TooltipProvider>
+      <Outlet />
+    </TooltipProvider>
+  );
+}
+function Shell({ children }: { children: ReactNode }) {
+  return (
     <html lang="pt-BR" className="dark">
       <head>
         <HeadContent />
       </head>
       <body>
-        <TooltipProvider>
-          <Outlet />
-        </TooltipProvider>
+        {children}
         <Toaster />
         <Scripts />
       </body>

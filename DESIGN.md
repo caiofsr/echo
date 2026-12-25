@@ -156,6 +156,12 @@ Nunca como: um **painel SaaS genérico** (cartões de KPI, gráficos por toda pa
 - 2026-12-19: os controles segmentados (colunas do Quadro no celular e Ativas/Arquivadas) ganham um destaque único que desliza até a opção ativa, com `--duration-slide` (350ms) e `--ease-spring`. Implementado pelo hook `src/hooks/use-segmented-indicator.ts`, sem mudar a marcação. Porquê: pedido da pessoa; o destaque deve rolar até a seleção, não trocar de uma vez.
 - 2026-12-19: no celular, "Nova coluna" sai do fim do Quadro e vai para o diálogo "Gerenciar colunas", junto de renomear, reordenar e remover. Porquê: pedido da pessoa; a criação de colunas pertence ao gerenciamento, não à lista de tarefas.
 - 2026-12-19: botões e espaçamento só em Horas e anotações: `.hours-page .button` ganha espaço entre ícone e texto e um leve encolhimento ao pressionar; o `Button` do sistema não mudou. Porquê: escolha da pessoa, que limitou o alcance a Horas.
+- 2026-12-25: movimento de lista no Quadro, em "Gerenciar colunas" e em Clientes: ao mover, os itens deslizam do lugar antigo para o novo (200ms, `--ease-enter`), e o que chega aparece com opacidade e 4px. Hook `src/hooks/use-list-motion.ts`, que respeita movimento reduzido. A Tarefa muda de lugar na hora e volta se o servidor recusar. Porquê: pedido de animações pela pessoa; mover é um dos momentos previstos no brief.
+- 2026-12-25: diálogos entram em 200ms (8px de subida; no celular, 48px, como folha). O fundo escuro não anima, para não piscar ao ir de um diálogo a outro. Páginas, dias de Horas e a prévia da fatura entram só com opacidade, em 200ms. O ponto do cronômetro pulsa devagar (2s) enquanto conta. O Select continua sem animação.
+- 2026-12-25: "Parar cronômetro" nos detalhes da Tarefa passa de vermelho a sálvia, como "Parar" no cronômetro global. Porquê: a mesma ação tinha duas cores, e parar não é destrutivo. As ações dos detalhes ficam em grade de duas colunas.
+- 2026-12-25: "Adicionar anotação" passa a botão secundário. Porquê: um botão principal por tela; em Horas é "Registro manual".
+- 2026-12-25: em Horas, o nome da Tarefa não se repete quando é igual ao título, e registro faturado sem anotação não mostra a linha "Nenhuma anotação". Datas em Faturas no formato dd/mm/aaaa. Porquê: menos ruído.
+- 2026-12-25: todos os campos usam `FormField`, `Textarea` e `Select` do sistema; os `<select>` e `<textarea>` nativos saíram. Diálogos de cadastro usam `EntityDialog`, que confirma antes de descartar o que foi digitado, agora também no Quadro.
 
 ## Open questions
 

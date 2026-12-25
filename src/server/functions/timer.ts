@@ -1,5 +1,6 @@
 import { timeRecordInputSchema } from "../../lib/hours-input";
 import { createServerFn } from "@tanstack/react-start";
+import { validate } from "../../lib/validate";
 import { requireSessionMiddleware } from "../middleware/auth";
 import { db } from "../../db";
 import { createTimerStore } from "../timer";
@@ -9,14 +10,14 @@ export const getTimer = createServerFn({ method: "GET" })
   .handler(() => createTimerStore(db).getState());
 export const controlTimer = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(timerCommandSchema)
+  .validator(validate(timerCommandSchema))
   .handler(({ data }) => createTimerStore(db).command(data));
 export const saveTimerPreferences = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(preferencesSchema)
+  .validator(validate(preferencesSchema))
   .handler(({ data }) => createTimerStore(db).savePreferences(data));
 
 export const saveHoursRecord = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(timeRecordInputSchema)
+  .validator(validate(timeRecordInputSchema))
   .handler(({ data }) => createTimerStore(db).saveRecord(data));

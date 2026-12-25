@@ -61,3 +61,22 @@ test("PDF pagina nomes longos sem cortar conteúdo", async () => {
 
   expect(document.getPageCount()).toBeGreaterThan(1);
 });
+
+test("PDF aceita caracteres fora do Latin-1 nos nomes", async () => {
+  const bytes = await createTimesheetPdf(
+    [
+      {
+        ...rows[0],
+        clientName: "Café ☕ Łódź",
+        projectName: "Сайт → Ελλάδα",
+        taskName: "Festa 🎉",
+      },
+    ],
+    "UTC",
+    0,
+    true,
+  );
+  const document = await PDFDocument.load(bytes);
+
+  expect(document.getPageCount()).toBe(1);
+});

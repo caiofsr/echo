@@ -1,6 +1,7 @@
 import { asc, eq, sql, type SQL } from "drizzle-orm";
 import * as v from "valibot";
 import type { Database } from "../db/connection";
+import { hasValidInvoice } from "./invoices";
 import { timeRecordNote } from "../db/schema";
 import {
   noteCreateSchema,
@@ -26,11 +27,7 @@ export type TimeRecordNote = {
 };
 
 // A note belongs to its record, so the invoice guard follows the record's billing state.
-const billed = (recordIdColumn: SQL) => sql`EXISTS (
-  SELECT 1 FROM invoice_record ir
-  JOIN invoice i ON i.id = ir.invoice_id
-  WHERE ir.record_id = ${recordIdColumn} AND i.cancelled_at IS NULL
-)`;
+const billed = hasValidInvoice;
 
 export function createNotesStore(db: Database, clock: () => number) {
   const fail = (message: string) => ({ ok: false as const, message });

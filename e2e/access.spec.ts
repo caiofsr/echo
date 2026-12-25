@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { enter, password, prepare } from "./helpers";
 
-const password = "senha pessoal de teste no navegador";
 test.beforeEach(async ({ request }) => {
-  const response = await request.post("http://127.0.0.1:4319/reset-rate-limit");
-  expect(response.status()).toBe(204);
+  await prepare(request, "reset-rate-limit");
 });
 test("acesso protegido, destino interno, sessão após recarga e saída em todas as abas", async ({
   page,
@@ -53,8 +52,7 @@ test("navegação responsiva sem dados fictícios e sem redirecionamento externo
   page,
 }) => {
   await page.goto("/login?destination=https://example.com");
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page).toHaveURL("/");
   for (const title of [
     "Horas",
@@ -118,16 +116,14 @@ test("sessão revogada pede reentrada na mesma página sem recarregar", async ({
 }) => {
   await page.clock.install();
   await page.goto("/hours");
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Horas");
-  await request.post("http://127.0.0.1:4319/reset-password");
+  await prepare(request, "reset-password");
   await page.clock.fastForward(61_000);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Entre novamente",
   );
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Horas");
   await expect(page).toHaveURL("/hours");
 });
@@ -135,17 +131,17 @@ test("sessão revogada pede reentrada na mesma página sem recarregar", async ({
 test("limite nativo informa a espera em português", async ({
   page,
   request,
+  baseURL,
 }) => {
   for (let i = 0; i < 5; i++) {
     const response = await request.post("/api/auth/sign-in/email", {
-      headers: { Origin: "http://localhost:4318" },
+      headers: { Origin: baseURL! },
       data: { email: "owner@echo.invalid", password: "errada" },
     });
     expect(response.status()).toBe(401);
   }
   await page.goto("/login");
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("alert")).toHaveText(
     /Muitas tentativas\. Tente novamente em \d+ segundos\./,
   );
@@ -153,8 +149,9 @@ test("limite nativo informa a espera em português", async ({
 
 test("o handler nativo interpreta JSON e formulário e recusa credenciais desconhecidas", async ({
   request,
+  baseURL,
 }) => {
-  const headers = { Origin: "http://localhost:4318" };
+  const headers = { Origin: baseURL! };
   const malformed = await request.post("/api/auth/sign-in/email", {
     headers: { ...headers, "Content-Type": "application/json" },
     data: "{",
@@ -259,15 +256,14 @@ test("rascunho e confirmação entre abas sobrevivem à expiração e à reentra
 }) => {
   await page.clock.install();
   await page.goto("/login");
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page).toHaveURL("/");
   await page.goto("/__tests__/session.html");
   await page.getByLabel("Rascunho").fill("Trabalho ainda não salvo");
   const other = await context.newPage();
   await other.goto("/__tests__/session.html");
   await expect(other.getByLabel("Rascunho")).toBeVisible();
-  await request.post("http://127.0.0.1:4319/reset-password");
+  await prepare(request, "reset-password");
   await other.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(
     other.getByRole("heading", { name: "Entre novamente" }),
@@ -279,8 +275,7 @@ test("rascunho e confirmação entre abas sobrevivem à expiração e à reentra
   await expect(page.getByLabel("Rascunho")).toHaveValue(
     "Trabalho ainda não salvo",
   );
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByLabel("Rascunho")).toBeVisible();
   await expect(page.getByLabel("Rascunho")).toHaveValue(
     "Trabalho ainda não salvo",
@@ -293,8 +288,7 @@ test("rascunho e confirmação entre abas sobrevivem à expiração e à reentra
   await expect(
     other.getByRole("heading", { name: "Entre novamente" }),
   ).toBeVisible();
-  await other.getByLabel("Senha pessoal").fill(password);
-  await other.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(other);
   await expect(other.getByLabel("Rascunho")).toBeVisible();
   const confirmation = other.waitForEvent("dialog");
   const click = other.getByRole("button", { name: "Sair" }).click();
@@ -319,8 +313,7 @@ test("página restaurada anuncia seus rascunhos e desmontar remove a participaç
   context,
 }) => {
   await page.goto("/login");
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page).toHaveURL("/");
   await page.goto("/__tests__/session.html");
   const other = await context.newPage();
@@ -362,20 +355,18 @@ test("beforeLoad usa a sessão atual no SSR e na navegação após revogação",
   request,
 }) => {
   await page.goto("/login");
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page).toHaveURL("/");
   await page.goto("/login?destination=/invoices");
   await expect(page).toHaveURL("/invoices");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faturas");
-  await request.post("http://127.0.0.1:4319/reset-password");
+  await prepare(request, "reset-password");
   await page.getByRole("link", { name: "Clientes", exact: true }).click();
   await expect(page).toHaveURL(/\/login\?destination=%2Fclients/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Seu trabalho, no seu ritmo.",
   );
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page).toHaveURL("/clients");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clientes");
 });
@@ -423,8 +414,7 @@ test("falha ao sair mantém o acesso e permite nova tentativa", async ({
   page,
 }) => {
   await page.goto("/login");
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quadro");
   await page.route(/\/api\/auth\/sign-out(?:\?|$)/, (route) =>
     route.fulfill({

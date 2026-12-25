@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { validate } from "../../lib/validate";
 import { requireSessionMiddleware } from "../middleware/auth";
 import {
   companyInputSchema,
@@ -21,21 +22,21 @@ export const getSettings = createServerFn({ method: "GET" })
 
 export const saveCompanySettings = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(companyInputSchema)
+  .validator(validate(companyInputSchema))
   .handler(async ({ data }) => {
     return createSettingsStore(db).saveCompany(data);
   });
 
 export const createPaymentMethod = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(paymentMethodInputSchema)
+  .validator(validate(paymentMethodInputSchema))
   .handler(async ({ data }) => {
     return createSettingsStore(db).createPaymentMethod(data);
   });
 
 export const updatePaymentMethod = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(paymentMethodUpdateSchema)
+  .validator(validate(paymentMethodUpdateSchema))
   .handler(async ({ data }) => {
     const { id, ...input } = data;
     return createSettingsStore(db).updatePaymentMethod(id, input);

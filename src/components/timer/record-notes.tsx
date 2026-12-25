@@ -114,9 +114,6 @@ export function RecordNotes({ recordId, notes, timezone, editable }: Props) {
           ))}
         </ol>
       )}
-      {notes.length === 0 && !editable && (
-        <p className="record-notes-empty">Nenhuma anotação neste registro.</p>
-      )}
       {editable && <NoteComposer recordId={recordId} />}
     </section>
   );
@@ -191,7 +188,12 @@ function NoteComposer({ recordId }: { recordId: number }) {
           </>
         )}
       </form.Field>
-      <Button type="submit" size="sm" disabled={save.isPending}>
+      <Button
+        type="submit"
+        size="sm"
+        variant="outline"
+        disabled={save.isPending}
+      >
         Adicionar anotação
       </Button>
     </form>

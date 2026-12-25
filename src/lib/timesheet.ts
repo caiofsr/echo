@@ -1,3 +1,6 @@
+import { hoursDisplayFormatter } from "./hours-date";
+import { duration } from "./timer-input";
+
 export type TimesheetRow = {
   startedAt: number;
   endedAt: number | null;
@@ -6,29 +9,15 @@ export type TimesheetRow = {
   taskName: string | null;
 };
 
-export function formatTimesheetDate(value: number, timezone: string) {
-  return new Intl.DateTimeFormat("pt-BR", {
-    timeZone: timezone,
-    dateStyle: "short",
-    timeStyle: "medium",
-    hourCycle: "h23",
-  }).format(value * 1000);
-}
-
-export function formatTimesheetDuration(seconds: number) {
-  const total = Math.max(0, Math.floor(seconds));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const remainder = total % 60;
-  return [hours, minutes, remainder]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(":");
-}
-
-export function formatTimesheetEnd(row: TimesheetRow, timezone: string) {
-  return row.endedAt === null
-    ? "Em andamento"
-    : formatTimesheetDate(row.endedAt, timezone);
+/** Formats a row's start and end; build it once per document, not per row. */
+export function timesheetPeriodFormatter(timezone: string) {
+  const formatter = hoursDisplayFormatter(timezone);
+  return (row: TimesheetRow) => [
+    formatter.format(row.startedAt * 1000),
+    row.endedAt === null
+      ? "Em andamento"
+      : formatter.format(row.endedAt * 1000),
+  ];
 }
 
 function csvCell(value: string) {
@@ -39,7 +28,7 @@ export function formatTimesheetRowDuration(
   row: TimesheetRow,
   serverNow: number,
 ) {
-  return formatTimesheetDuration((row.endedAt ?? serverNow) - row.startedAt);
+  return duration((row.endedAt ?? serverNow) - row.startedAt);
 }
 
 export function formatTimesheetCsv(
@@ -56,10 +45,10 @@ export function formatTimesheetCsv(
     ...(includeTask ? ["Tarefa"] : []),
     "Horas trabalhadas",
   ];
+  const period = timesheetPeriodFormatter(timezone);
   const lines = rows.map((row) =>
     [
-      formatTimesheetDate(row.startedAt, timezone),
-      formatTimesheetEnd(row, timezone),
+      ...period(row),
       row.clientName,
       row.projectName,
       ...(includeTask ? [row.taskName ?? "Sem tarefa"] : []),

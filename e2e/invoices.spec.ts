@@ -1,18 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-
-const control = `http://127.0.0.1:${process.env.ECHO_TEST_CONTROL_PORT ?? "4319"}`;
+import { enter, prepare } from "./helpers";
 
 test("confere inclusões, exclusões e valores da prévia sem emitir a fatura", async ({
   page,
   request,
 }) => {
-  expect((await request.post(`${control}/seed-invoices`)).status()).toBe(204);
+  await prepare(request, "seed-invoices");
   await page.goto("/invoices");
-  await page
-    .getByLabel("Senha pessoal")
-    .fill("senha pessoal de teste no navegador");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faturas");
   const timer = page.getByLabel("Cronômetro global");
   await expect(timer).toContainText("Sessão em andamento");
@@ -117,12 +113,9 @@ test("emite uma cópia da prévia e bloqueia os registros incluídos", async ({
   page,
   request,
 }) => {
-  expect((await request.post(`${control}/seed-invoices`)).status()).toBe(204);
+  await prepare(request, "seed-invoices");
   await page.goto("/invoices");
-  await page
-    .getByLabel("Senha pessoal")
-    .fill("senha pessoal de teste no navegador");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faturas");
 
   const form = page.locator("form.invoice-form");
@@ -167,6 +160,7 @@ test("emite uma cópia da prévia e bloqueia os registros incluídos", async ({
   await expect(detail).toContainText("Ateliê Aurora");
   await expect(detail).toContainText("Pix para fatura@aurora.test");
   await expect(detail).toContainText("Serviços de identidade e website");
+  await expect(detail).toContainText("01/04/2020 a 30/04/2020");
   await expect(detail).toContainText("1 USD = 5,20 BRL");
   await expect(detail).toContainText("R$ 412,00");
 

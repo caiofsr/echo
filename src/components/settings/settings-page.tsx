@@ -7,10 +7,12 @@ import {
 } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { useSelector } from "@tanstack/react-store";
-import type { ReactNode } from "react";
+import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
 import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { FormField, fieldErrorId } from "../form-field";
 import { EchoIcon } from "../ui/icons";
 import {
   Dialog,
@@ -205,14 +207,20 @@ function CompanyForm({ company }: { company: Company | null }) {
             }}
           >
             {(field) => (
-              <Field
+              <FormField
                 label="Nome ou razão social"
-                fieldId="company-name"
+                id="company-name"
                 required
                 error={field.state.meta.errors.join(" ")}
               >
                 <Input
                   id="company-name"
+                  aria-invalid={field.state.meta.errors.length > 0}
+                  aria-describedby={
+                    field.state.meta.errors.length
+                      ? fieldErrorId("company-name")
+                      : undefined
+                  }
                   name={field.name}
                   autoComplete="organization"
                   required
@@ -220,12 +228,12 @@ function CompanyForm({ company }: { company: Company | null }) {
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
                 />
-              </Field>
+              </FormField>
             )}
           </form.Field>
           <form.Field name="taxId">
             {(field) => (
-              <Field label="Identificação fiscal" fieldId="company-tax-id">
+              <FormField label="Identificação fiscal" id="company-tax-id">
                 <Input
                   id="company-tax-id"
                   name={field.name}
@@ -234,12 +242,12 @@ function CompanyForm({ company }: { company: Company | null }) {
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
                 />
-              </Field>
+              </FormField>
             )}
           </form.Field>
           <form.Field name="phone">
             {(field) => (
-              <Field label="Telefone" fieldId="company-phone">
+              <FormField label="Telefone" id="company-phone">
                 <Input
                   id="company-phone"
                   name={field.name}
@@ -249,35 +257,33 @@ function CompanyForm({ company }: { company: Company | null }) {
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
                 />
-              </Field>
+              </FormField>
             )}
           </form.Field>
           <form.Field name="address">
             {(field) => (
-              <Field
+              <FormField
                 label="Endereço"
-                fieldId="company-address"
-                className="settings-form-wide"
+                id="company-address"
+                className="field settings-form-wide"
               >
-                <textarea
+                <Textarea
                   id="company-address"
                   name={field.name}
                   autoComplete="street-address"
                   rows={3}
-                  className="input textarea"
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
                 />
-              </Field>
+              </FormField>
             )}
           </form.Field>
         </div>
         {save.isError && (
           <p className="form-error" role="alert">
-            {save.error instanceof Error
-              ? save.error.message
-              : "Não foi possível salvar. Confira sua conexão e tente novamente."}
+            {save.error.message ||
+              "Não foi possível salvar. Confira sua conexão e tente novamente."}
           </p>
         )}
         {save.isSuccess && !dirty && (
@@ -326,6 +332,7 @@ function PaymentMethodForm({
             : [...current.paymentMethods, saved],
         };
       });
+      toast.success("Dados de pagamento salvos.");
       onSaved();
     },
   });
@@ -391,14 +398,20 @@ function PaymentMethodForm({
             }}
           >
             {(field) => (
-              <Field
+              <FormField
                 label="Rótulo"
-                fieldId={`${formId}-label`}
+                id={`${formId}-label`}
                 required
                 error={field.state.meta.errors.join(" ")}
               >
                 <Input
                   id={`${formId}-label`}
+                  aria-invalid={field.state.meta.errors.length > 0}
+                  aria-describedby={
+                    field.state.meta.errors.length
+                      ? fieldErrorId(`${formId}-label`)
+                      : undefined
+                  }
                   name={field.name}
                   autoFocus
                   required
@@ -408,7 +421,7 @@ function PaymentMethodForm({
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
                 />
-              </Field>
+              </FormField>
             )}
           </form.Field>
           <form.Field
@@ -421,36 +434,35 @@ function PaymentMethodForm({
             }}
           >
             {(field) => (
-              <Field
+              <FormField
                 label="Instruções de recebimento"
-                fieldId={`${formId}-instructions`}
+                id={`${formId}-instructions`}
                 required
                 error={field.state.meta.errors.join(" ")}
               >
-                <textarea
+                <Textarea
                   id={`${formId}-instructions`}
+                  aria-invalid={field.state.meta.errors.length > 0}
+                  aria-describedby={
+                    field.state.meta.errors.length
+                      ? fieldErrorId(`${formId}-instructions`)
+                      : undefined
+                  }
                   name={field.name}
                   required
                   rows={4}
-                  className="input textarea"
                   placeholder="Informe os dados que devem aparecer na fatura."
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
                 />
-              </Field>
+              </FormField>
             )}
           </form.Field>
           {mutation.isError && (
             <p className="form-error" role="alert">
-              {mutation.error instanceof Error
-                ? mutation.error.message
-                : "Não foi possível salvar. Confira sua conexão e tente novamente."}
-            </p>
-          )}
-          {mutation.isSuccess && (
-            <p className="form-success" role="status">
-              Dados de pagamento salvos.
+              {mutation.error.message ||
+                "Não foi possível salvar. Confira sua conexão e tente novamente."}
             </p>
           )}
           <div className="form-actions">
@@ -478,32 +490,5 @@ function PaymentMethodForm({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Field({
-  label,
-  fieldId,
-  required = false,
-  error,
-  className,
-  children,
-}: {
-  label: string;
-  fieldId: string;
-  required?: boolean;
-  error?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`field ${className ?? ""}`}>
-      <label htmlFor={fieldId}>
-        {label}
-        {required && <span className="required-mark"> (obrigatório)</span>}
-      </label>
-      {children}
-      {error && <p className="field-error">{error}</p>}
-    </div>
   );
 }

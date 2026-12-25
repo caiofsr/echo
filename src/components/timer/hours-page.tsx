@@ -6,6 +6,7 @@ import { directoryQueryOptions } from "../../queries/directory";
 import { timerQueryOptions, type HoursRecord } from "../../queries/timer";
 import {
   filterHours,
+  groupByDay,
   hoursDateFormatter,
   hoursDisplayFormatter,
 } from "../../lib/hours-date";
@@ -31,48 +32,6 @@ import { Select } from "../ui/select";
 import { EmptyState } from "../ui/empty-state";
 import { HoursRecordForm } from "./hours-record-form";
 import { RecordNotes } from "./record-notes";
-
-type DayGroup<T> = {
-  key: string;
-  label: string;
-  seconds: number;
-  records: T[];
-};
-
-/** Groups records by their local day, newest first, keeping the given order. */
-function groupByDay<T extends { startedAt: number; endedAt: number | null }>(
-  records: readonly T[],
-  timezone: string,
-  now: number,
-) {
-  const keyFormat = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: timezone,
-    dateStyle: "short",
-  });
-  const labelFormat = new Intl.DateTimeFormat("pt-BR", {
-    timeZone: timezone,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  const today = keyFormat.format(now * 1000);
-  const yesterday = keyFormat.format((now - 86400) * 1000);
-  const groups: DayGroup<T>[] = [];
-  for (const record of records) {
-    const key = keyFormat.format(record.startedAt * 1000);
-    let group = groups.find((item) => item.key === key);
-    if (!group) {
-      const date = labelFormat.format(record.startedAt * 1000).replace(".", "");
-      const prefix =
-        key === today ? "Hoje · " : key === yesterday ? "Ontem · " : "";
-      group = { key, label: prefix + date, seconds: 0, records: [] };
-      groups.push(group);
-    }
-    group.records.push(record);
-    group.seconds += (record.endedAt ?? now) - record.startedAt;
-  }
-  return groups;
-}
 
 export function HoursPage() {
   const timer = useQuery(timerQueryOptions);
@@ -213,7 +172,10 @@ export function HoursPage() {
           <span data-empty={!record.projectName || undefined}>
             {record.projectName ?? "Sem projeto"}
             {clientName && ` · ${clientName}`}
-            {record.taskTitle && record.description && ` · ${record.taskTitle}`}
+            {record.taskTitle &&
+              record.description &&
+              record.description !== record.taskTitle &&
+              ` · ${record.taskTitle}`}
           </span>
           <span className="hours-record-extra">
             {format.format(record.startedAt * 1000)}
@@ -245,12 +207,14 @@ export function HoursPage() {
             Vinculado a uma fatura válida · edição bloqueada
           </span>
         )}
-        <RecordNotes
-          recordId={record.id}
-          notes={record.notes}
-          timezone={timezone}
-          editable={!record.isInvoiced}
-        />
+        {(!record.isInvoiced || record.notes.length > 0) && (
+          <RecordNotes
+            recordId={record.id}
+            notes={record.notes}
+            timezone={timezone}
+            editable={!record.isInvoiced}
+          />
+        )}
       </article>
     ) : (
       <AccordionItem className="hours-record" key={record.id} value={record.id}>

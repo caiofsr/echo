@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const password = "senha pessoal de teste no navegador";
+import { choose, enter, prepare } from "./helpers";
 
 test("organiza tarefas e colunas no quadro com persistência no servidor", async ({
   page,
@@ -8,19 +7,21 @@ test("organiza tarefas e colunas no quadro com persistência no servidor", async
   browser,
 }, testInfo) => {
   const isMobileProject = testInfo.project.name === "mobile";
-  expect(
-    (await request.post("http://127.0.0.1:4319/reset-board")).status(),
-  ).toBe(204);
-  expect(
-    (await request.post("http://127.0.0.1:4319/reset-directory")).status(),
-  ).toBe(204);
-  await request.post("http://127.0.0.1:4319/reset-rate-limit");
-
+  await prepare(request, "reset-board", "reset-directory", "reset-rate-limit");
+  // Depois da primeira, no celular a coluna nova é criada em "Gerenciar colunas".
+  const openNewColumn = async () => {
+    if (isMobileProject)
+      await page
+        .getByRole("button", { name: "Gerenciar colunas", exact: true })
+        .click();
+    await page
+      .getByRole("button", { name: "Nova coluna", exact: true })
+      .click();
+  };
   // O Quadro é a tela inicial e pede a senha pessoal antes de mostrar tarefas.
   await page.goto("/");
   await expect(page).toHaveURL(/\/login/);
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quadro");
   await expect(page.getByText("Nenhuma coluna no quadro")).toBeVisible();
 
@@ -34,9 +35,7 @@ test("organiza tarefas e colunas no quadro com persistência no servidor", async
   await page.getByRole("button", { name: "Novo projeto", exact: true }).click();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nome do projeto").fill("Site institucional");
-  await dialog
-    .getByLabel("Cliente", { exact: false })
-    .selectOption({ label: "Oficina Exemplo" });
+  await choose(dialog, "Cliente", "Oficina Exemplo");
   await dialog.getByLabel("Valor de hora").fill("100,00");
   await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(dialog).not.toBeVisible();
@@ -100,7 +99,7 @@ test("organiza tarefas e colunas no quadro com persistência no servidor", async
     firstTask.getByRole("button", { name: /Mover tarefa/ }),
   ).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Nova coluna", exact: true }).click();
+  await openNewColumn();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nome da coluna").fill("Fazendo");
   await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
@@ -241,7 +240,7 @@ test("organiza tarefas e colunas no quadro com persistência no servidor", async
   }
 
   // Coluna vazia pode ser removida; ocupada exige mover as Tarefas antes.
-  await page.getByRole("button", { name: "Nova coluna", exact: true }).click();
+  await openNewColumn();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nome da coluna").fill("Encerradas");
   await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
@@ -271,11 +270,8 @@ test("organiza tarefas e colunas no quadro com persistência no servidor", async
   const secondSession = await browser.newContext();
   try {
     const otherPage = await secondSession.newPage();
-    await otherPage.goto("http://localhost:4318/");
-    await otherPage.getByLabel("Senha pessoal").fill(password);
-    await otherPage
-      .getByRole("button", { name: "Entrar", exact: true })
-      .click();
+    await otherPage.goto("/");
+    await enter(otherPage);
     await expect(otherPage.getByRole("heading", { level: 1 })).toHaveText(
       "Quadro",
     );
@@ -304,4 +300,69 @@ test("organiza tarefas e colunas no quadro com persistência no servidor", async
     path: testInfo.outputPath("board.png"),
     fullPage: true,
   });
+});
+
+test("reordena por arraste dentro da coluna e renomeia uma coluna recém-ordenada", async ({
+  page,
+  request,
+}, testInfo) => {
+  await prepare(request, "reset-board", "reset-directory", "reset-rate-limit");
+  await page.goto("/");
+  await enter(page);
+  const dialog = page.getByRole("dialog");
+  const save = async () => {
+    await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+  };
+  await page.getByRole("button", { name: "Nova coluna", exact: true }).click();
+  await dialog.getByLabel("Nome da coluna").fill("A fazer");
+  await save();
+  for (const title of ["Um", "Dois", "Três"]) {
+    await page
+      .getByRole("button", { name: "Adicionar tarefa", exact: false })
+      .click();
+    await dialog.getByLabel("Título").fill(title);
+    await save();
+  }
+  // Com um diálogo aberto o aviso sai da árvore de acessibilidade.
+  const notice = page.locator(".board-page > [role=status]");
+  const titles = page.locator(".board-card-title");
+  await expect(titles).toHaveText(["Um", "Dois", "Três"]);
+
+  // No celular a Tarefa muda de lugar por "Mover", nos detalhes.
+  if (testInfo.project.name !== "mobile") {
+    const card = (title: string) =>
+      page.locator("[data-task-card]").filter({ hasText: title });
+    const middle = (await card("Dois").boundingBox())!;
+    await card("Um").dragTo(card("Dois"), {
+      targetPosition: { x: middle.width / 2, y: middle.height * 0.8 },
+    });
+    await expect(titles).toHaveText(["Dois", "Um", "Três"]);
+    await expect(notice).toHaveText("Tarefa movida.");
+    await page.reload();
+    await expect(titles).toHaveText(["Dois", "Um", "Três"]);
+  }
+
+  await page
+    .getByRole("button", { name: "Gerenciar colunas", exact: true })
+    .click();
+  await dialog.getByRole("button", { name: "Nova coluna" }).click();
+  await dialog.getByLabel("Nome da coluna").fill("Feito");
+  await save();
+  await page
+    .getByRole("button", { name: "Gerenciar colunas", exact: true })
+    .click();
+  const names = dialog.getByRole("textbox");
+  const grip = dialog.getByRole("button", { name: "Reordenar coluna A fazer" });
+  await grip.press("ArrowDown");
+  await expect(names.nth(1)).toHaveValue("A fazer");
+  await expect(grip).toBeFocused();
+  await expect(notice).toHaveText("Colunas reordenadas.");
+  const renamed = dialog.getByLabel("Nome da coluna A fazer");
+  await renamed.fill("Entrada");
+  await renamed.press("Enter");
+  await expect(notice).toHaveText("Coluna salva.");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(names.nth(0)).toHaveValue("Feito");
+  await expect(names.nth(1)).toHaveValue("Entrada");
 });

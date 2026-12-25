@@ -1,17 +1,14 @@
 import { expect, test } from "@playwright/test";
-
-const password = "senha pessoal de teste no navegador";
+import { enter, prepare } from "./helpers";
 
 test("configura empresa e vários conjuntos de pagamento com dados persistidos", async ({
   page,
   request,
 }, testInfo) => {
-  const reset = await request.post("http://127.0.0.1:4319/reset-settings");
-  expect(reset.status()).toBe(204);
+  await prepare(request, "reset-settings");
   await page.goto("/settings");
   await expect(page).toHaveURL(/\/login/);
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page).toHaveURL("/settings");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Configurações",
@@ -56,6 +53,10 @@ test("configura empresa e vários conjuntos de pagamento com dados persistidos",
   const paymentDialog = page.getByRole("dialog");
   await expect(paymentDialog).toBeVisible();
   await expect(paymentDialog.getByLabel("Rótulo")).toBeFocused();
+  // The boxes below are only comparable once the dialog has stopped moving.
+  await paymentDialog.evaluate((dialog) =>
+    Promise.all(dialog.getAnimations().map(({ finished }) => finished)),
+  );
   const instructionsBox = await transferForm
     .getByLabel("Instruções de recebimento")
     .boundingBox();
