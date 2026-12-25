@@ -9,7 +9,6 @@ export function ArchiveFilter({
   onChange,
   block = false,
 }: {
-  id?: string;
   label: string;
   archived: boolean;
   activeLabel?: string;

@@ -1,4 +1,6 @@
 import { useId, useState } from "react";
+import { useForm } from "@tanstack/react-form";
+import { useSelector } from "@tanstack/react-store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useUnsavedChanges } from "../../hooks/use-unsaved-changes";
@@ -12,6 +14,7 @@ import type { Task } from "../../queries/board";
 import type { Directory } from "../../queries/directory";
 import { timerQueryOptions, type HoursRecord } from "../../queries/timer";
 import { saveHoursRecord } from "../../server/functions/timer";
+import { FormField } from "../form-field";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
@@ -36,10 +39,9 @@ export function HoursRecordForm({
   const [formTimezone] = useState(timezone);
   const localDate = hoursDateFormatter(formTimezone);
   const format = hoursDisplayFormatter(formTimezone);
-  const [initial] = useState(() => ({
-    version: record?.version,
-    startedAt: record?.startedAt,
-    endedAt: record?.endedAt ?? undefined,
+  // The record as it was opened: the timer query refreshes it every few seconds.
+  const [initial] = useState(() => record);
+  const [defaultValues] = useState(() => ({
     description: record?.description ?? "",
     start: record ? localDate(record.startedAt) : "",
     end: record?.endedAt != null ? localDate(record.endedAt) : "",
@@ -47,14 +49,7 @@ export function HoursRecordForm({
     project: record?.projectId?.toString() ?? "",
     client: record?.clientId?.toString() ?? "",
   }));
-  const [form, setForm] = useState(initial);
   const [error, setError] = useState("");
-  const draftRef = useUnsavedChanges(
-    Object.keys(form).some((key) => {
-      const field = key as keyof typeof form;
-      return form[field] !== initial[field];
-    }),
-  );
 
   const save = useMutation({
     retry: false,
@@ -72,19 +67,73 @@ export function HoursRecordForm({
       setError(error.message || "Não foi possível salvar o registro."),
   });
 
-  function update(patch: Partial<typeof form>) {
-    setError("");
-    setForm((current) => ({ ...current, ...patch }));
-  }
+  const form = useForm({
+    defaultValues,
+    listeners: { onChange: () => setError("") },
+    onSubmit: ({ value }) => {
+      const startedAt = hoursTimestamp(
+        value.start,
+        localDate,
+        initial?.startedAt,
+      );
+      const endedAt = hoursTimestamp(
+        value.end,
+        localDate,
+        initial?.endedAt ?? undefined,
+      );
+      if (startedAt === null || endedAt === null) {
+        setError("Informe horários válidos para o fuso selecionado.");
+        return;
+      }
+      setError("");
+      const fields = {
+        startedAt,
+        endedAt,
+        description: value.description,
+        projectId: value.project ? Number(value.project) : null,
+        taskId: value.task ? Number(value.task) : null,
+        clientId: value.client ? Number(value.client) : null,
+      };
+      save.mutate(
+        initial
+          ? { ...fields, id: initial.id, version: initial.version }
+          : fields,
+        {
+          onSuccess: (result) => {
+            if (result.ok) {
+              onClose();
+              return;
+            }
+            const conflict = "conflict" in result ? result.conflict : undefined;
+            if (!conflict) {
+              setError(result.message);
+              return;
+            }
+            const name = conflict.description || `Registro #${conflict.id}`;
+            const start = format.format(conflict.startedAt * 1000);
+            const end =
+              conflict.endedAt === null
+                ? "(em andamento)"
+                : `até ${format.format(conflict.endedAt * 1000)}`;
+            setError(`${result.message} ${name}, de ${start} ${end}.`);
+          },
+        },
+      );
+    },
+  });
+  const dirty = useSelector(form.store, (state) => !state.isDefaultValue);
+  const linkedProject = useSelector(form.store, (state) =>
+    Boolean(state.values.project),
+  );
+  const draftRef = useUnsavedChanges(dirty);
 
-  function projectAssociation(projectId: string) {
+  /** A project always brings its own client. */
+  function chooseProject(projectId: string) {
     const project = directory.projects.find(
       ({ id }) => String(id) === projectId,
     );
-    return {
-      project: projectId,
-      client: project ? String(project.clientId) : "",
-    };
+    form.setFieldValue("project", projectId);
+    form.setFieldValue("client", project ? String(project.clientId) : "");
   }
 
   return (
@@ -93,147 +142,125 @@ export function HoursRecordForm({
       className="settings-form hours-form"
       onSubmit={(event) => {
         event.preventDefault();
-        const startedAt = hoursTimestamp(
-          form.start,
-          localDate,
-          initial.startedAt,
-        );
-        const endedAt = hoursTimestamp(form.end, localDate, initial.endedAt);
-        if (startedAt === null || endedAt === null) {
-          setError("Informe horários válidos para o fuso selecionado.");
-          return;
-        }
-        setError("");
-        const fields = {
-          startedAt,
-          endedAt,
-          description: form.description,
-          projectId: form.project ? Number(form.project) : null,
-          taskId: form.task ? Number(form.task) : null,
-          clientId: form.client ? Number(form.client) : null,
-        };
-        save.mutate(
-          record && initial.version !== undefined
-            ? { ...fields, id: record.id, version: initial.version }
-            : fields,
-          {
-            onSuccess: (result) => {
-              if (result.ok) {
-                onClose();
-                return;
-              }
-              const conflict =
-                "conflict" in result ? result.conflict : undefined;
-              if (!conflict) {
-                setError(result.message);
-                return;
-              }
-              const name = conflict.description || `Registro #${conflict.id}`;
-              const start = format.format(conflict.startedAt * 1000);
-              const end =
-                conflict.endedAt === null
-                  ? "(em andamento)"
-                  : `até ${format.format(conflict.endedAt * 1000)}`;
-              setError(`${result.message} ${name}, de ${start} ${end}.`);
-            },
-          },
-        );
+        void form.handleSubmit();
       }}
     >
       <fieldset
         className="hours-fieldset settings-form-grid"
         disabled={save.isPending}
       >
-        <label
-          className="field settings-form-wide"
-          htmlFor={id + "-description"}
-        >
-          Descrição
-          <Input
-            id={id + "-description"}
-            value={form.description}
-            onChange={(event) => update({ description: event.target.value })}
-          />
-        </label>
-        <label className="field" htmlFor={id + "-start"}>
-          Início
-          <Input
-            id={id + "-start"}
-            type="datetime-local"
-            step={1}
-            required
-            value={form.start}
-            onChange={(event) => update({ start: event.target.value })}
-          />
-        </label>
-        <label className="field" htmlFor={id + "-end"}>
-          Fim
-          <Input
-            id={id + "-end"}
-            type="datetime-local"
-            step={1}
-            required
-            value={form.end}
-            onChange={(event) => update({ end: event.target.value })}
-          />
-        </label>
-        <label className="field" htmlFor={id + "-client"}>
-          Cliente
-          <Select
-            id={id + "-client"}
-            value={form.client}
-            disabled={save.isPending || Boolean(form.project)}
-            options={[
-              { value: "", label: "Sem cliente" },
-              ...directory.clients.map(({ id, name }) => ({
-                value: String(id),
-                label: name,
-              })),
-            ]}
-            onValueChange={(client) => update({ client })}
-          />
-        </label>
-        <label className="field" htmlFor={id + "-project"}>
-          Projeto
-          <Select
-            id={id + "-project"}
-            value={form.project}
-            disabled={save.isPending}
-            options={[
-              { value: "", label: "Sem projeto" },
-              ...directory.projects.map(({ id, name }) => ({
-                value: String(id),
-                label: name,
-              })),
-            ]}
-            onValueChange={(project) => update(projectAssociation(project))}
-          />
-        </label>
-        <label className="field settings-form-wide" htmlFor={id + "-task"}>
-          Tarefa
-          <Select
-            id={id + "-task"}
-            value={form.task}
-            disabled={save.isPending}
-            options={[
-              { value: "", label: "Sem tarefa" },
-              ...tasks.map(({ id, title }) => ({
-                value: String(id),
-                label: title,
-              })),
-            ]}
-            onValueChange={(task) => {
-              const linked = tasks.find(
-                ({ id }) => String(id) === task,
-              )?.projectId;
-              update(
-                linked && !form.project
-                  ? { task, ...projectAssociation(String(linked)) }
-                  : { task },
-              );
-            }}
-          />
-        </label>
+        <form.Field name="description">
+          {(field) => (
+            <FormField
+              label="Descrição"
+              id={`${id}-description`}
+              className="field settings-form-wide"
+            >
+              <Input
+                id={`${id}-description`}
+                value={field.state.value}
+                onChange={(event) => field.handleChange(event.target.value)}
+                onBlur={field.handleBlur}
+              />
+            </FormField>
+          )}
+        </form.Field>
+        <form.Field name="start">
+          {(field) => (
+            <FormField label="Início" id={`${id}-start`}>
+              <Input
+                id={`${id}-start`}
+                type="datetime-local"
+                step={1}
+                required
+                value={field.state.value}
+                onChange={(event) => field.handleChange(event.target.value)}
+                onBlur={field.handleBlur}
+              />
+            </FormField>
+          )}
+        </form.Field>
+        <form.Field name="end">
+          {(field) => (
+            <FormField label="Fim" id={`${id}-end`}>
+              <Input
+                id={`${id}-end`}
+                type="datetime-local"
+                step={1}
+                required
+                value={field.state.value}
+                onChange={(event) => field.handleChange(event.target.value)}
+                onBlur={field.handleBlur}
+              />
+            </FormField>
+          )}
+        </form.Field>
+        <form.Field name="client">
+          {(field) => (
+            <FormField label="Cliente" id={`${id}-client`}>
+              <Select
+                id={`${id}-client`}
+                value={field.state.value}
+                disabled={linkedProject}
+                options={[
+                  { value: "", label: "Sem cliente" },
+                  ...directory.clients.map((item) => ({
+                    value: String(item.id),
+                    label: item.name,
+                  })),
+                ]}
+                onValueChange={field.handleChange}
+              />
+            </FormField>
+          )}
+        </form.Field>
+        <form.Field name="project">
+          {(field) => (
+            <FormField label="Projeto" id={`${id}-project`}>
+              <Select
+                id={`${id}-project`}
+                value={field.state.value}
+                options={[
+                  { value: "", label: "Sem projeto" },
+                  ...directory.projects.map((item) => ({
+                    value: String(item.id),
+                    label: item.name,
+                  })),
+                ]}
+                onValueChange={chooseProject}
+              />
+            </FormField>
+          )}
+        </form.Field>
+        <form.Field name="task">
+          {(field) => (
+            <FormField
+              label="Tarefa"
+              id={`${id}-task`}
+              className="field settings-form-wide"
+            >
+              <Select
+                id={`${id}-task`}
+                value={field.state.value}
+                options={[
+                  { value: "", label: "Sem tarefa" },
+                  ...tasks.map((item) => ({
+                    value: String(item.id),
+                    label: item.title,
+                  })),
+                ]}
+                onValueChange={(taskId) => {
+                  field.handleChange(taskId);
+                  const projectId = tasks.find(
+                    (task) => String(task.id) === taskId,
+                  )?.projectId;
+                  if (projectId && !linkedProject)
+                    chooseProject(String(projectId));
+                }}
+              />
+            </FormField>
+          )}
+        </form.Field>
       </fieldset>
       <p className="field-hint">
         Horários em {formTimezone}.

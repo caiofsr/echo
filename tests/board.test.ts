@@ -3,6 +3,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
+import * as v from "valibot";
+import {
+  columnInputSchema,
+  columnOrderInputSchema,
+  taskInputSchema,
+} from "../src/lib/board-input";
 import { migrateDatabase, openDatabase } from "../src/db/connection";
 import { createBoardStore } from "../src/server/board";
 import { createDirectoryStore } from "../src/server/directory";
@@ -326,9 +332,7 @@ test("move Tarefa dentro da Coluna e entre Colunas compactando posições", asyn
   );
 });
 
-test("valida tipos e identificadores na fronteira de entrada", async () => {
-  const { parseColumnInput, parseTaskInput, parseColumnOrderInput } =
-    await import("../src/lib/board-input");
+test("valida tipos e identificadores na fronteira de entrada", () => {
   for (const input of [
     null,
     [],
@@ -336,7 +340,7 @@ test("valida tipos e identificadores na fronteira de entrada", async () => {
     { name: "Coluna", id: 1.5, version: 1 },
     { name: 42 },
   ]) {
-    expect(() => parseColumnInput(input)).toThrow();
+    expect(() => v.parse(columnInputSchema, input)).toThrow();
   }
   for (const input of [
     null,
@@ -344,14 +348,14 @@ test("valida tipos e identificadores na fronteira de entrada", async () => {
     { title: "Tarefa", columnId: "um" },
     { title: "Tarefa", columnId: 1, projectId: 2.5 },
   ]) {
-    expect(() => parseTaskInput(input)).toThrow();
+    expect(() => v.parse(taskInputSchema, input)).toThrow();
   }
   for (const input of [null, [], { columns: "" }, { columns: [0] }]) {
-    expect(() => parseColumnOrderInput(input)).toThrow();
+    expect(() => v.parse(columnOrderInputSchema, input)).toThrow();
   }
 });
 
-test("exclui Tarefa ativa e preserva os Registros de horas desvinculados", async () => {
+test("exclui a Tarefa e preserva os Registros de horas desvinculados", async () => {
   const { board, db } = await createStore();
   const column = await board.saveColumn({ name: "Fazendo" });
   const task = await board.saveTask({ columnId: column.id, title: "Revisar" });
@@ -785,4 +789,79 @@ test("uma falha ao excluir reverte a parada e mantém o cronômetro ativo", asyn
   });
   expect((await board.getBoard()).tasks).toHaveLength(1);
   await db.run("DROP TRIGGER reject_task_delete");
+});
+
+test("alteração em outra conexão invalida a prévia e só uma de duas confirmações exclui", async () => {
+  const { board, url } = await createStore();
+  const second = await openDatabase(url);
+  try {
+    const other = createBoardStore(second.db);
+    const column = await board.saveColumn({ name: "Fazendo" });
+    const task = await board.saveTask({
+      columnId: column.id,
+      title: "Revisar",
+    });
+    const timer = createTimerStore(second.db);
+    await timer.command({ action: "start", taskId: task.id, version: 0 });
+    const selection = { id: task.id, version: task.version };
+    const confirmation = async () => {
+      const preview = await board.prepareTaskDeletion(selection);
+      if (preview.status !== "ready") throw new Error("Prévia inesperada.");
+      return {
+        ...selection,
+        timerVersion: preview.timerVersion,
+        records: preview.records,
+        deleteHours: true,
+      };
+    };
+
+    const stale = await confirmation();
+    await timer.command({
+      action: "stop",
+      version: (await timer.getState()).version,
+    });
+    expect(await board.deleteTask(stale)).toEqual({ status: "conflict" });
+    expect((await board.getBoard()).tasks).toHaveLength(1);
+
+    const current = await confirmation();
+    const results = await Promise.all([
+      board.deleteTask(current),
+      other.deleteTask(current),
+    ]);
+    expect(results.map(({ status }) => status).sort()).toEqual([
+      "conflict",
+      "deleted",
+    ]);
+    expect((await timer.getState()).records).toEqual([]);
+  } finally {
+    second.close();
+  }
+});
+
+test("excluir a Tarefa parada avança a revisão do cronômetro", async () => {
+  const { board, db } = await createStore();
+  const column = await board.saveColumn({ name: "Fazendo" });
+  const task = await board.saveTask({ columnId: column.id, title: "Revisar" });
+  await db.run(`INSERT INTO time_record
+    (task_id, started_at, ended_at, hourly_rate_cents, currency)
+    VALUES (${task.id}, 10, 70, 12500, 'USD')`);
+  const timer = createTimerStore(db);
+  const { version } = await timer.getState();
+  const preview = await board.prepareTaskDeletion({
+    id: task.id,
+    version: task.version,
+  });
+  if (preview.status !== "ready") throw new Error("Prévia inesperada.");
+  await board.deleteTask({
+    id: task.id,
+    version: task.version,
+    timerVersion: preview.timerVersion,
+    records: preview.records,
+    deleteHours: false,
+  });
+
+  // Uma retomada preparada antes da exclusão não pode reusar a associação.
+  expect(await timer.command({ action: "resume", version })).toMatchObject({
+    ok: false,
+  });
 });

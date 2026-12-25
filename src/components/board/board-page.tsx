@@ -1,11 +1,6 @@
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArchiveDialog, type ArchiveTarget } from "../archive/archive-dialog";
 import { ArchiveFilter } from "../archive/archive-filter";
 import { DeleteTaskDialog } from "./delete-task-dialog";
@@ -17,24 +12,21 @@ import {
   type BoardColumn,
   type Task,
 } from "../../queries/board";
-import { moveTask } from "../../server/functions/board";
-import {
-  ColumnCreateForm,
-  ColumnManagerDialog,
-  TaskDetailsDialog,
-  TaskForm,
-  TaskMoveDialog,
-} from "./board-dialogs";
-
+import type { TaskMoveInput } from "../../lib/board-input";
+import { activePosition } from "../../lib/board-move";
+import { ColumnCreateForm, ColumnManagerDialog } from "./column-dialogs";
+import { TaskDetailsDialog, TaskForm, TaskMoveDialog } from "./task-dialogs";
+import { insertionIndex, useListMotion } from "../../hooks/use-list-motion";
+import { useMoveTask } from "../../hooks/use-move-task";
 import { useTimerControl } from "../../hooks/use-timer-control";
 import { useSegmentedIndicator } from "../../hooks/use-segmented-indicator";
-import { duration } from "../../lib/timer-input";
+import { LiveDuration } from "../timer/live-duration";
 
 type Editor =
   | { kind: "column-create" }
   | { kind: "columns" }
   | { kind: "task-create"; columnId: number }
-  | { kind: "task-details"; task: Task }
+  | { kind: "task-details"; taskId: number }
   | { kind: "task-edit"; task: Task }
   | { kind: "task-move"; task: Task };
 
@@ -42,7 +34,6 @@ export function BoardPage() {
   const switcherIndicator = useSegmentedIndicator<HTMLDivElement>();
   const timer = useTimerControl();
   const { data } = useSuspenseQuery(boardQueryOptions);
-  const queryClient = useQueryClient();
   const returnFocus = useRef<HTMLElement | null>(null);
   const boardHeading = useRef<HTMLHeadingElement | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -57,38 +48,10 @@ export function BoardPage() {
     columnId: number;
     index: number;
   } | null>(null);
-  const draggedTask = useRef<Task | null>(null);
-  const [draggingId, setDraggingId] = useState<number | null>(null);
-  const [moveError, setMoveError] = useState<{
-    taskId: number;
-    columnId: number;
-    position: number;
-  } | null>(null);
-  const move = useServerFn(moveTask);
-  const moveMutation = useMutation({
-    mutationFn: (data: {
-      taskId: number;
-      columnId: number;
-      position: number;
-    }) => move({ data }),
-    onMutate: async () => {
-      draggedTask.current = null;
-      setDropTarget(null);
-      setDraggingId(null);
-      setMoveError(null);
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: boardQueryOptions.queryKey,
-      });
-      announce("Tarefa movida.");
-    },
-    onError: (_error, variables) => {
-      draggedTask.current = null;
-      setMoveError(variables);
-      setNotice("Não foi possível mover a tarefa. Tente novamente.");
-    },
-  });
+  const [dragged, setDragged] = useState<Task | null>(null);
+  const [failedMove, setFailedMove] = useState<TaskMoveInput | null>(null);
+  const cards = useListMotion<HTMLUListElement>();
+  const moveMutation = useMoveTask();
 
   const taskSeconds = new Map<number, number>();
   for (const record of timer.query.data?.records ?? []) {
@@ -120,38 +83,58 @@ export function BoardPage() {
     Math.min(activeIndex, columns.length - 1),
   );
 
-  function dropTaskOnColumn(column: BoardColumn) {
-    const target = dropTarget;
-    setDropTarget(null);
-    const task = draggedTask.current;
-    draggedTask.current = null;
-    if (!target || !task) return;
-    void moveMutation.mutateAsync({
-      taskId: task.id,
-      columnId: column.id,
-      position: target.index,
+  function moveCard(input: TaskMoveInput) {
+    setFailedMove(null);
+    moveMutation.mutate(input, {
+      onSuccess: () => announce("Tarefa movida."),
+      onError: () => {
+        setFailedMove(input);
+        setNotice("Não foi possível mover a tarefa. Tente novamente.");
+      },
     });
+  }
+
+  function endDrag() {
+    setDragged(null);
+    setDropTarget(null);
+  }
+
+  function handleDrop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    if (dragged && dropTarget)
+      moveCard({
+        taskId: dragged.id,
+        columnId: dropTarget.columnId,
+        position: dropTarget.index,
+      });
+    endDrag();
   }
 
   function handleColumnDragOver(
     column: BoardColumn,
     event: DragEvent<HTMLElement>,
   ) {
-    if (!draggedTask.current) return;
+    if (!dragged) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
-    const cards = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>("[data-task-card]"),
+    // The dragged card leaves its place, so it does not count as a neighbour.
+    const index = insertionIndex(
+      Array.from(
+        event.currentTarget.querySelectorAll<HTMLElement>(
+          "[data-task-card]:not([data-dragging])",
+        ),
+      ),
+      event.clientY,
     );
-    let at = cards.length;
-    for (let i = 0; i < cards.length; i += 1) {
-      const rect = cards[i].getBoundingClientRect();
-      if (event.clientY < rect.top + rect.height / 2) {
-        at = i;
-        break;
-      }
-    }
-    setDropTarget({ columnId: column.id, index: at });
+    const unchanged =
+      dragged.columnId === column.id &&
+      activePosition(data.tasks, dragged) === index;
+    setDropTarget((current) => {
+      if (unchanged) return null;
+      return current?.columnId === column.id && current.index === index
+        ? current
+        : { columnId: column.id, index };
+    });
   }
 
   function announce(message: string) {
@@ -175,6 +158,11 @@ export function BoardPage() {
   const archivedCount = data.tasks.filter(
     (task) => task.archiveBatch !== null,
   ).length;
+
+  const detailsTask =
+    editor?.kind === "task-details"
+      ? data.tasks.find((task) => task.id === editor.taskId)
+      : undefined;
 
   const newColumnButton = (
     <Button
@@ -295,10 +283,18 @@ export function BoardPage() {
             ))}
           </div>
           <div className="board-scroller">
-            <ul className="board-columns" aria-label="Colunas do quadro">
+            <ul
+              ref={cards}
+              className="board-columns"
+              aria-label="Colunas do quadro"
+            >
               {columns.map((column, index) => {
                 const tasks = tasksByColumn.get(column.id) ?? [];
                 const dropping = dropTarget?.columnId === column.id;
+                // Drop positions skip the dragged card, so count the others.
+                const neighbours = tasks.filter(
+                  (task) => task.id !== dragged?.id,
+                );
                 return (
                   <li
                     key={column.id}
@@ -319,10 +315,7 @@ export function BoardPage() {
                       )
                         setDropTarget(null);
                     }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      void dropTaskOnColumn(column);
-                    }}
+                    onDrop={handleDrop}
                   >
                     <header className="board-column-header">
                       <h2>{column.name}</h2>
@@ -335,16 +328,16 @@ export function BoardPage() {
                       {tasks.length === 0 && !dropping && (
                         <li className="board-column-empty">Sem tarefas.</li>
                       )}
-                      {tasks.map((task, taskIndex) => {
+                      {tasks.map((task) => {
                         const running = activeTaskId === task.id;
                         const archived = task.archiveBatch !== null;
-                        const failed = moveError?.taskId === task.id;
+                        const failed = failedMove?.taskId === task.id;
                         const project =
                           task.projectId != null
                             ? (projectNames.get(task.projectId) ?? null)
                             : null;
                         return [
-                          dropping && dropTarget.index === taskIndex && (
+                          dropping && neighbours[dropTarget.index] === task && (
                             <li
                               key={`drop-${task.id}`}
                               className="board-drop-spot"
@@ -355,26 +348,22 @@ export function BoardPage() {
                             key={task.id}
                             className="board-card-wrap"
                             data-task-card
+                            data-motion-id={task.id}
                             data-running={running}
                             data-archived={archived || undefined}
-                            data-dragging={draggingId === task.id || undefined}
+                            data-dragging={dragged?.id === task.id || undefined}
                             data-failed={failed || undefined}
                             draggable={!showArchived}
                             onDragStart={(event) => {
-                              draggedTask.current = task;
-                              setDraggingId(task.id);
-                              setMoveError(null);
+                              setDragged(task);
+                              setFailedMove(null);
                               event.dataTransfer.effectAllowed = "move";
                               event.dataTransfer.setData(
                                 "text/plain",
                                 String(task.id),
                               );
                             }}
-                            onDragEnd={() => {
-                              draggedTask.current = null;
-                              setDraggingId(null);
-                              setDropTarget(null);
-                            }}
+                            onDragEnd={endDrag}
                           >
                             <button
                               type="button"
@@ -382,7 +371,10 @@ export function BoardPage() {
                               aria-label={task.title}
                               onClick={(event) => {
                                 returnFocus.current = event.currentTarget;
-                                setEditor({ kind: "task-details", task });
+                                setEditor({
+                                  kind: "task-details",
+                                  taskId: task.id,
+                                });
                               }}
                             >
                               <span className="board-card-top">
@@ -422,7 +414,11 @@ export function BoardPage() {
                                 className="board-card-time"
                                 aria-label={`Horas de ${task.title}`}
                               >
-                                {duration(taskSeconds.get(task.id) ?? 0)}
+                                <LiveDuration
+                                  key={timer.query.dataUpdatedAt}
+                                  seconds={taskSeconds.get(task.id) ?? 0}
+                                  running={running}
+                                />
                               </span>
                               {archived ? (
                                 <Button
@@ -471,9 +467,7 @@ export function BoardPage() {
                                   variant="outline"
                                   size="sm"
                                   disabled={moveMutation.isPending}
-                                  onClick={() =>
-                                    void moveMutation.mutateAsync(moveError)
-                                  }
+                                  onClick={() => moveCard(failedMove)}
                                 >
                                   Tentar de novo
                                 </Button>
@@ -482,7 +476,7 @@ export function BoardPage() {
                           </li>,
                         ];
                       })}
-                      {dropping && dropTarget.index >= tasks.length && (
+                      {dropping && dropTarget.index >= neighbours.length && (
                         <li className="board-drop-spot" aria-hidden="true" />
                       )}
                     </ul>
@@ -515,14 +509,7 @@ export function BoardPage() {
         <ColumnManagerDialog
           returnFocus={returnFocus}
           columns={columns}
-          occupiedCounts={
-            new Map(
-              columns.map((column) => [
-                column.id,
-                data.tasks.filter((task) => task.columnId === column.id).length,
-              ]),
-            )
-          }
+          tasks={data.tasks}
           onCancel={() => setEditor(null)}
           onCreate={() => setEditor({ kind: "column-create" })}
           onNotice={announce}
@@ -538,46 +525,52 @@ export function BoardPage() {
           onSaved={() => saved("Tarefa salva.")}
         />
       )}
-      {editor?.kind === "task-details" && (
+      {detailsTask && (
         <TaskDetailsDialog
           returnFocus={returnFocus}
-          task={editor.task}
+          task={detailsTask}
           columnName={
-            columns.find((column) => column.id === editor.task.columnId)
+            columns.find((column) => column.id === detailsTask.columnId)
               ?.name ?? "—"
           }
           projectName={
-            editor.task.projectId != null
-              ? (projectNames.get(editor.task.projectId) ?? "Sem projeto")
+            detailsTask.projectId != null
+              ? (projectNames.get(detailsTask.projectId) ?? "Sem projeto")
               : "Sem projeto"
           }
-          seconds={taskSeconds.get(editor.task.id) ?? 0}
-          running={activeTaskId === editor.task.id}
+          time={
+            <LiveDuration
+              key={timer.query.dataUpdatedAt}
+              seconds={taskSeconds.get(detailsTask.id) ?? 0}
+              running={activeTaskId === detailsTask.id}
+            />
+          }
+          running={activeTaskId === detailsTask.id}
           timerBusy={timerBusy}
           onTimer={() => {
             timer.mutation.mutate(
-              activeTaskId === editor.task.id
+              activeTaskId === detailsTask.id
                 ? { action: "stop" }
-                : { action: "start", taskId: editor.task.id },
+                : { action: "start", taskId: detailsTask.id },
             );
             setEditor(null);
           }}
           onCancel={() => setEditor(null)}
-          onEdit={() => setEditor({ kind: "task-edit", task: editor.task })}
-          onMove={() => setEditor({ kind: "task-move", task: editor.task })}
+          onEdit={() => setEditor({ kind: "task-edit", task: detailsTask })}
+          onMove={() => setEditor({ kind: "task-move", task: detailsTask })}
           onArchive={() => {
             setArchiveTarget({
               kind: "task",
-              id: editor.task.id,
-              version: editor.task.version,
-              name: editor.task.title,
-              action: editor.task.archiveBatch === null ? "archive" : "restore",
+              id: detailsTask.id,
+              version: detailsTask.version,
+              name: detailsTask.title,
+              action: detailsTask.archiveBatch === null ? "archive" : "restore",
             });
             setEditor(null);
           }}
           onDelete={() => {
             returnFocus.current = boardHeading.current;
-            setDeleteTarget(editor.task);
+            setDeleteTarget(detailsTask);
             setEditor(null);
           }}
         />

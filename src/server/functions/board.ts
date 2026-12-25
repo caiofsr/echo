@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { validate } from "../../lib/validate";
 import { requireSessionMiddleware } from "../middleware/auth";
 import {
   columnInputSchema,
@@ -20,49 +21,49 @@ export const getBoard = createServerFn({ method: "GET" })
 
 export const saveColumn = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(columnInputSchema)
+  .validator(validate(columnInputSchema))
   .handler(async ({ data }) => {
     return createBoardStore(db).saveColumn(data);
   });
 
 export const removeColumn = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(columnRemovalInputSchema)
+  .validator(validate(columnRemovalInputSchema))
   .handler(async ({ data }) => {
     return createBoardStore(db).removeColumn(data.id);
   });
 
 export const reorderColumns = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(columnOrderInputSchema)
+  .validator(validate(columnOrderInputSchema))
   .handler(async ({ data }) => {
     await createBoardStore(db).reorderColumns(data.columns);
   });
 
 export const saveTask = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(taskInputSchema)
+  .validator(validate(taskInputSchema))
   .handler(async ({ data }) => {
     return createBoardStore(db).saveTask(data);
   });
 
 export const prepareTaskDeletion = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(taskDeletionPreviewInputSchema)
+  .validator(validate(taskDeletionPreviewInputSchema))
   .handler(async ({ data }) => {
     return createBoardStore(db).prepareTaskDeletion(data);
   });
 
 export const deleteTask = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(taskDeletionInputSchema)
+  .validator(validate(taskDeletionInputSchema))
   .handler(async ({ data }) => {
     return createBoardStore(db).deleteTask(data);
   });
 
 export const moveTask = createServerFn({ method: "POST" })
   .middleware([requireSessionMiddleware])
-  .validator(taskMoveInputSchema)
+  .validator(validate(taskMoveInputSchema))
   .handler(async ({ data }) => {
     await createBoardStore(db).moveTask(data);
   });

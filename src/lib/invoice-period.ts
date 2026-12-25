@@ -28,13 +28,19 @@ export function nextDay(value: string) {
  * The invoice period is half-open: [from 00:00, day after to 00:00).
  */
 export function dayStartSeconds(value: string, timezone: string) {
-  const timestamp = hoursTimestamp(
-    `${value}T00:00:00`,
-    hoursDateFormatter(timezone),
-  );
-  if (timestamp === null)
-    throw new Error(
-      "Não foi possível interpretar o período no fuso configurado.",
-    );
-  return timestamp;
+  const localDate = hoursDateFormatter(timezone);
+  const midnight = hoursTimestamp(`${value}T00:00:00`, localDate);
+  if (midnight !== null) return midnight;
+
+  // Some zones start daylight saving at midnight, so 00:00 never happens there.
+  // The day then starts at its first existing instant.
+  const utc = Date.parse(`${value}T00:00:00Z`) / 1000;
+  let before = utc - 86_400;
+  let start = utc + 86_400;
+  while (start - before > 1) {
+    const middle = Math.floor((before + start) / 2);
+    if (localDate(middle).slice(0, 10) < value) before = middle;
+    else start = middle;
+  }
+  return start;
 }

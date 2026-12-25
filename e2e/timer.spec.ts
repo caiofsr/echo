@@ -1,22 +1,18 @@
 import { expect, test } from "@playwright/test";
+import { choose, enter, prepare } from "./helpers";
 
 test("cronômetro persiste entre duas sessões e retoma sem incluir pausa", async ({
   page,
   browser,
   request,
 }, testInfo) => {
-  await request.post("http://127.0.0.1:4319/reset-rate-limit");
+  await prepare(request, "reset-rate-limit");
   const other = await browser.newContext();
   const second = await other.newPage();
   try {
     for (const session of [page, second]) {
       await session.goto("/hours");
-      await session
-        .getByLabel("Senha pessoal")
-        .fill("senha pessoal de teste no navegador");
-      await session
-        .getByRole("button", { name: "Entrar", exact: true })
-        .click();
+      await enter(session);
       await expect(
         session.getByRole("heading", { name: "Horas", exact: true }),
       ).toBeVisible();
@@ -121,7 +117,14 @@ test("cronômetro persiste entre duas sessões e retoma sem incluir pausa", asyn
       .last();
     const rate = testInfo.project.name === "mobile" ? "234,56" : "123,45";
     await page.getByLabel("Valor de hora padrão").fill(rate);
-    await page.getByLabel("Moeda padrão").selectOption("USD");
+    await choose(preferences, "Moeda padrão", "USD");
+    await page.getByLabel("Fuso horário").fill("Recife");
+    await page
+      .getByRole("button", { name: "Salvar preferências", exact: true })
+      .click();
+    await expect(preferences.getByRole("alert")).toHaveText(
+      "Informe um fuso horário válido.",
+    );
     await page.getByLabel("Fuso horário").fill("UTC");
     await page
       .getByRole("button", { name: "Salvar preferências", exact: true })

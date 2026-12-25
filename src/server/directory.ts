@@ -1,9 +1,10 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import * as v from "valibot";
 import type { Database } from "../db/connection";
 import { client, project } from "../db/schema";
 import {
-  parseClientInput,
-  parseProjectInput,
+  clientInputSchema,
+  projectInputSchema,
   hourlyRateToCents,
   type ProjectInput,
   type ClientInput,
@@ -14,7 +15,10 @@ export function createDirectoryStore(db: Database) {
     listProjects: () =>
       db.select().from(project).orderBy(asc(project.name), asc(project.id)),
     async saveProject(input: ProjectInput) {
-      const { id, version, hourlyRate, ...parsed } = parseProjectInput(input);
+      const { id, version, hourlyRate, ...parsed } = v.parse(
+        projectInputSchema,
+        input,
+      );
       const values = {
         ...parsed,
         hourlyRateCents: hourlyRateToCents(hourlyRate),
@@ -49,7 +53,7 @@ export function createDirectoryStore(db: Database) {
     listClients: () =>
       db.select().from(client).orderBy(asc(client.name), asc(client.id)),
     async saveClient(input: ClientInput) {
-      const { id, version, ...parsed } = parseClientInput(input);
+      const { id, version, ...parsed } = v.parse(clientInputSchema, input);
       const values = {
         ...parsed,
         legalName: parsed.legalName || null,

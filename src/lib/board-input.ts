@@ -89,9 +89,6 @@ export const taskDeletionInputSchema = v.object({
 });
 export type TaskDeletionInput = v.InferInput<typeof taskDeletionInputSchema>;
 
-export function parseColumnInput(value: unknown) {
-  return v.parse(columnInputSchema, value);
-}
 export const columnRemovalInputSchema = v.object(
   {
     id: identifier,
@@ -99,22 +96,3 @@ export const columnRemovalInputSchema = v.object(
   invalid,
 );
 export type ColumnRemovalInput = v.InferInput<typeof columnRemovalInputSchema>;
-
-export function parseColumnRemovalInput(value: unknown) {
-  return v.parse(columnRemovalInputSchema, value);
-}
-export function parseColumnOrderInput(value: unknown) {
-  return v.parse(columnOrderInputSchema, value);
-}
-export function parseTaskInput(value: unknown) {
-  return v.parse(taskInputSchema, value);
-}
-export function parseTaskDeletionPreviewInput(value: unknown) {
-  return v.parse(taskDeletionPreviewInputSchema, value);
-}
-export function parseTaskDeletionInput(value: unknown) {
-  return v.parse(taskDeletionInputSchema, value);
-}
-export function parseTaskMoveInput(value: unknown) {
-  return v.parse(taskMoveInputSchema, value);
-}

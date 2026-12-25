@@ -69,12 +69,6 @@ export const projectInputSchema = v.pipe(
 );
 export type ProjectInput = v.InferInput<typeof projectInputSchema>;
 
-export function parseClientInput(value: unknown) {
-  return v.parse(clientInputSchema, value);
-}
-export function parseProjectInput(value: unknown) {
-  return v.parse(projectInputSchema, value);
-}
 export function hourlyRateToCents(rate: string) {
   return centsFromHourlyRate(v.parse(hourlyRateSchema, rate));
 }

@@ -1,21 +1,13 @@
-import {
-  useState,
-  type ReactNode,
-  type RefCallback,
-  type RefObject,
-} from "react";
+import { useState, type RefObject } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useSelector } from "@tanstack/react-store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "../ui/dialog";
+import { Select } from "../ui/select";
+import { Textarea } from "../ui/textarea";
+import { EntityDialog } from "../entity-dialog";
+import { FormField, fieldErrorId } from "../form-field";
 import { useUnsavedChanges } from "../../hooks/use-unsaved-changes";
 import {
   directoryQueryOptions,
@@ -29,6 +21,11 @@ import {
   type ClientInput,
   type ProjectInput,
 } from "../../lib/directory-input";
+
+const currencyOptions = [
+  { value: "BRL", label: "BRL · Real" },
+  { value: "USD", label: "USD · Dólar americano" },
+];
 
 type Callbacks = {
   onCancel: () => void;
@@ -131,17 +128,16 @@ export function ClientForm({
           }}
         >
           {(field) => (
-            <Field
+            <FormField
               label={label}
               id={`client-${name}`}
               required={required}
               error={field.state.meta.errors.join(" ")}
             >
               {name === "address" ? (
-                <textarea
+                <Textarea
                   id={`client-${name}`}
                   name={name}
-                  className="input textarea"
                   rows={3}
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
@@ -164,7 +160,7 @@ export function ClientForm({
                   }
                 />
               )}
-            </Field>
+            </FormField>
           )}
         </form.Field>
       ))}
@@ -266,7 +262,7 @@ export function ProjectForm({
         }}
       >
         {(field) => (
-          <Field
+          <FormField
             label="Nome do projeto"
             id="project-name"
             required
@@ -287,7 +283,7 @@ export function ProjectForm({
                   : undefined
               }
             />
-          </Field>
+          </FormField>
         )}
       </form.Field>
       <form.Field
@@ -297,35 +293,31 @@ export function ProjectForm({
         }}
       >
         {(field) => (
-          <Field
+          <FormField
             label="Cliente"
             id="project-client"
             required
             error={field.state.meta.errors.join(" ")}
           >
-            <select
+            <Select
               id="project-client"
-              aria-invalid={field.state.meta.errors.length > 0}
-              aria-describedby={
+              name="clientId"
+              required
+              placeholder="Selecione um cliente"
+              value={field.state.value}
+              options={clients.map((client) => ({
+                value: String(client.id),
+                label: client.name,
+              }))}
+              onValueChange={field.handleChange}
+              invalid={field.state.meta.errors.length > 0}
+              describedBy={
                 field.state.meta.errors.length
-                  ? "project-client-error"
+                  ? fieldErrorId("project-client")
                   : undefined
               }
-              name="clientId"
-              className="input"
-              required
-              value={field.state.value}
-              onChange={(event) => field.handleChange(event.target.value)}
-              onBlur={field.handleBlur}
-            >
-              <option value="">Selecione um cliente</option>
-              {clients.map((client) => (
-                <option key={client.id} value={client.id}>
-                  {client.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+            />
+          </FormField>
         )}
       </form.Field>
       <div className="settings-form-grid">
@@ -344,7 +336,7 @@ export function ProjectForm({
           }}
         >
           {(field) => (
-            <Field
+            <FormField
               label="Valor de hora"
               id="project-rate"
               required
@@ -368,188 +360,27 @@ export function ProjectForm({
               <p id="project-rate-hint" className="field-hint">
                 Ex.: 120,35. Você também pode usar ponto decimal.
               </p>
-            </Field>
+            </FormField>
           )}
         </form.Field>
         <form.Field name="currency">
           {(field) => (
-            <Field label="Moeda de origem" id="project-currency" required>
-              <select
+            <FormField label="Moeda de origem" id="project-currency" required>
+              <Select
                 id="project-currency"
                 name="currency"
-                className="input"
                 required
                 value={field.state.value}
-                onChange={(event) => {
-                  if (
-                    event.target.value === "BRL" ||
-                    event.target.value === "USD"
-                  )
-                    field.handleChange(event.target.value);
+                options={currencyOptions}
+                onValueChange={(currency) => {
+                  if (currency === "BRL" || currency === "USD")
+                    field.handleChange(currency);
                 }}
-                onBlur={field.handleBlur}
-              >
-                <option value="BRL">BRL · Real</option>
-                <option value="USD">USD · Dólar americano</option>
-              </select>
-            </Field>
+              />
+            </FormField>
           )}
         </form.Field>
       </div>
     </EntityDialog>
-  );
-}
-
-function EntityDialog({
-  title,
-  description,
-  dirty,
-  pending,
-  error,
-  onCancel,
-  onSubmit,
-  draftRef,
-  children,
-  returnFocus,
-  onRefresh,
-}: {
-  returnFocus: RefObject<HTMLElement | null>;
-  onRefresh: () => Promise<void>;
-  title: string;
-  description: string;
-  dirty: boolean;
-  pending: boolean;
-  error: Error | null;
-  onCancel: () => void;
-  onSubmit: () => Promise<void>;
-  draftRef: RefCallback<HTMLElement>;
-  children: ReactNode;
-}) {
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshError, setRefreshError] = useState("");
-  const [refreshed, setRefreshed] = useState(false);
-  function close() {
-    if (
-      pending ||
-      refreshing ||
-      (dirty && !window.confirm("Descartar as alterações não salvas?"))
-    )
-      return;
-    onCancel();
-  }
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) close();
-      }}
-    >
-      <DialogContent finalFocus={returnFocus}>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-        <form
-          className="dialog-form"
-          noValidate
-          aria-label={title}
-          ref={draftRef}
-          onSubmit={async (event) => {
-            event.preventDefault();
-            const element = event.currentTarget;
-            await onSubmit();
-            requestAnimationFrame(() => {
-              element
-                .querySelector<HTMLElement>('[aria-invalid="true"]')
-                ?.focus();
-            });
-          }}
-        >
-          <fieldset className="dialog-fields" disabled={pending || refreshing}>
-            {children}
-          </fieldset>
-          {error && (
-            <p className="form-error" role="alert">
-              {error.message ||
-                "Não foi possível salvar. Confira sua conexão e tente novamente."}
-            </p>
-          )}
-          {refreshError && (
-            <p className="form-error" role="alert">
-              {refreshError}
-            </p>
-          )}
-          {refreshed && (
-            <p role="status">
-              Dados atualizados. Confira suas alterações antes de salvar
-              novamente.
-            </p>
-          )}
-          {error?.message.includes("alterado em outra sessão") && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={refreshing}
-              onClick={async () => {
-                setRefreshing(true);
-                setRefreshError("");
-                try {
-                  await onRefresh();
-                  setRefreshed(true);
-                } catch {
-                  setRefreshError(
-                    "Não foi possível atualizar. Confira sua conexão e tente novamente.",
-                  );
-                } finally {
-                  setRefreshing(false);
-                }
-              }}
-            >
-              {refreshing ? "Atualizando…" : "Atualizar dados"}
-            </Button>
-          )}
-          <div className="form-actions">
-            <Button type="submit" disabled={pending || refreshing}>
-              {pending ? "Salvando…" : "Salvar"}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={pending || refreshing}
-              onClick={close}
-            >
-              Cancelar
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function Field({
-  label,
-  id,
-  required,
-  error,
-  children,
-}: {
-  label: string;
-  id: string;
-  required?: boolean;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>
-        {label}
-        {required && <span className="required-mark"> (obrigatório)</span>}
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="field-error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

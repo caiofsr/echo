@@ -18,6 +18,7 @@
   grid-auto-columns: minmax(15rem, 1fr);
   align-items: start;
   gap: var(--space-lg);
+  position: relative; /* Origin of the card positions in useListMotion. */
   min-width: min-content;
   margin: 0;
   padding: 0 0 var(--space-md);
@@ -78,6 +79,7 @@
   border: 1px dashed var(--running-border);
   border-radius: var(--radius-xl);
   background: var(--running);
+  animation: appear var(--duration-enter) ease-out;
 }
 
 /* Task card */
@@ -91,6 +93,7 @@
   background: var(--surface);
   transition:
     border-color 120ms ease,
+    background-color var(--duration-enter) ease,
     opacity 120ms ease;
 }
 .board-card-wrap:hover,
@@ -172,6 +175,7 @@
   align-items: center;
   gap: 0.375rem;
   min-height: 2rem;
+  margin-bottom: -0.375rem;
   color: var(--muted-foreground);
   font-size: 0.78rem;
 }
@@ -200,7 +204,8 @@
   font-weight: var(--weight-semibold);
 }
 .board-card-timer-action.button {
-  margin: -0.375rem -0.375rem -0.375rem 0;
+  /* The 44px target reaches the border, so its icon lines up with the grip. */
+  margin: -0.375rem -0.8125rem -0.375rem 0;
 }
 .board-card-error {
   display: grid;
@@ -233,13 +238,6 @@
 .board-column-add:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-}
-.board-column-new {
-  padding-top: 2.4rem;
-}
-.board-column-new .button {
-  width: 100%;
-  border-style: dashed;
 }
 .board-switcher {
   display: none;
@@ -303,16 +301,15 @@
   gap: var(--space-sm);
 }
 .task-details-actions .button {
-  min-height: 2.25rem;
+  flex: 1 1 40%;
+  min-height: 2.75rem;
   padding-inline: var(--space-md);
   font-size: 0.875rem;
-}
-.task-details-delete {
-  margin-left: auto;
 }
 
 /* Column manager */
 .column-manager-list {
+  position: relative;
   display: grid;
   gap: var(--space-sm);
   margin: 0;
@@ -327,6 +324,10 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  transition: opacity 120ms ease;
+}
+.column-manager-row[data-dragging] {
+  opacity: 0.45;
 }
 .column-manager-grip {
   display: grid;
@@ -421,9 +422,6 @@
   .board-column-add {
     min-height: 3rem;
     font-size: 0.875rem;
-  }
-  .task-detail-meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

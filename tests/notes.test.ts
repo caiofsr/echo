@@ -7,7 +7,6 @@ import { eq } from "drizzle-orm";
 import { client, invoice, invoiceRecord, timeRecord } from "../src/db/schema";
 import { createBoardStore } from "../src/server/board";
 import { createNotesStore } from "../src/server/notes";
-import { createTaskDeletionStore } from "../src/server/task-deletion";
 import { createTimerStore } from "../src/server/timer";
 
 const cleanup: Array<() => Promise<void>> = [];
@@ -187,11 +186,17 @@ async function taskWithNote(hours: "keep" | "remove") {
     text: "ontem: três itens",
   });
   if (!note.ok) throw new Error(note.message);
-  const deletion = createTaskDeletionStore(fixture.db, () => 1_000);
-  const selection = { id: task.id, version: task.version, hours } as const;
-  const preview = await deletion.preview(selection);
+  const selection = { id: task.id, version: task.version };
+  const preview = await board.prepareTaskDeletion(selection);
   if (preview.status !== "ready") throw new Error("Prévia indisponível.");
-  await deletion.confirm({ ...selection, revision: preview.revision });
+  expect(
+    await board.deleteTask({
+      ...selection,
+      timerVersion: preview.timerVersion,
+      records: preview.records,
+      deleteHours: hours === "remove",
+    }),
+  ).toEqual({ status: "deleted" });
   return { ...fixture, recordId, noteId: note.note.id };
 }
 

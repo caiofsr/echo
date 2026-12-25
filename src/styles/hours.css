@@ -301,11 +301,6 @@ button.hours-record-summary[aria-expanded="true"] {
 .hours-page .button:not(:disabled):active {
   transform: scale(0.98);
 }
-.record-notes-empty {
-  margin: 0;
-  color: var(--subtle);
-  font-size: 0.875rem;
-}
 /* Ações do registro dividem a linha inteira, como o botão do composer. */
 .hours-record-editor .form-actions {
   display: grid;

@@ -1,5 +1,6 @@
 import { type TimeRecordNoteView } from "../lib/notes-input";
 import { saveTimeRecord } from "./hours";
+import { hasValidInvoice } from "./invoices";
 import type { TimeRecordInput } from "../lib/hours-input";
 import * as v from "valibot";
 import { desc, eq, sql } from "drizzle-orm";
@@ -34,11 +35,7 @@ export function createTimerStore(db: Database, clock = Date.now) {
           taskArchive: boardTask.archiveBatch,
           projectArchive: project.archiveBatch,
           clientArchive: client.archiveBatch,
-          invoiced: sql<number>`EXISTS (
-            SELECT 1 FROM invoice_record ir
-            JOIN invoice i ON i.id = ir.invoice_id
-            WHERE ir.record_id = time_record.id AND i.cancelled_at IS NULL
-          )`,
+          invoiced: hasValidInvoice(sql`time_record.id`),
           // Notes come from the same snapshot as the records they belong to.
           notes: sql<string>`(
             SELECT json_group_array(json_object('id', n.id, 'text', n.text, 'createdAt', n.created_at))

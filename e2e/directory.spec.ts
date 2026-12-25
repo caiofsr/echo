@@ -1,20 +1,15 @@
 import { expect, test } from "@playwright/test";
-
-const password = "senha pessoal de teste no navegador";
+import { choose, enter, prepare } from "./helpers";
 
 test("cadastra e edita Clientes e Projetos com persistência entre sessões", async ({
   page,
   request,
   browser,
 }, testInfo) => {
-  expect(
-    (await request.post("http://127.0.0.1:4319/reset-directory")).status(),
-  ).toBe(204);
-  await request.post("http://127.0.0.1:4319/reset-rate-limit");
+  await prepare(request, "reset-directory", "reset-rate-limit");
   await page.goto("/clients");
   await expect(page).toHaveURL(/\/login/);
-  await page.getByLabel("Senha pessoal").fill(password);
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await enter(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clientes");
   await expect(page.getByText("Nenhum cliente cadastrado")).toBeVisible();
   await expect(
@@ -68,9 +63,7 @@ test("cadastra e edita Clientes e Projetos com persistência entre sessões", as
     dialog.getByText("Ex.: 120,35. Você também pode usar ponto decimal."),
   ).toBeVisible();
   await dialog.getByLabel("Nome do projeto").fill("Site institucional");
-  await dialog
-    .getByLabel("Cliente", { exact: false })
-    .selectOption({ label: "Oficina Exemplo" });
+  await choose(dialog, "Cliente", "Oficina Exemplo");
   await dialog.getByLabel("Valor de hora").fill("-2");
   await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(
@@ -102,11 +95,9 @@ test("cadastra e edita Clientes e Projetos com persistência entre sessões", as
     .click();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nome do projeto").fill("Aplicativo");
-  await dialog
-    .getByLabel("Cliente", { exact: false })
-    .selectOption({ label: "Segundo cliente" });
+  await choose(dialog, "Cliente", "Segundo cliente");
   await dialog.getByLabel("Valor de hora").fill("75.29");
-  await dialog.getByLabel("Moeda de origem").selectOption("USD");
+  await choose(dialog, "Moeda de origem", "USD");
   await page.screenshot({
     path: testInfo.outputPath("project-dialog.png"),
     fullPage: true,
@@ -137,11 +128,8 @@ test("cadastra e edita Clientes e Projetos com persistência entre sessões", as
   const secondSession = await browser.newContext();
   try {
     const otherPage = await secondSession.newPage();
-    await otherPage.goto("http://localhost:4318/clients");
-    await otherPage.getByLabel("Senha pessoal").fill(password);
-    await otherPage
-      .getByRole("button", { name: "Entrar", exact: true })
-      .click();
+    await otherPage.goto("/clients");
+    await enter(otherPage);
     await expect(
       otherPage.getByRole("heading", { name: "Aplicativo", exact: true }),
     ).toBeVisible();

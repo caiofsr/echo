@@ -1,41 +1,10 @@
-import { PDFDocument, PageSizes, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PageSizes, rgb } from "pdf-lib";
+import { embedFonts, wrapText } from "./pdf-text";
 import {
-  formatTimesheetDate,
-  formatTimesheetEnd,
   formatTimesheetRowDuration,
+  timesheetPeriodFormatter,
   type TimesheetRow,
 } from "./timesheet";
-
-function wrapText(
-  text: string,
-  width: number,
-  font: Awaited<ReturnType<PDFDocument["embedFont"]>>,
-  size: number,
-) {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = "";
-  for (const word of words.length ? words : [""]) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (font.widthOfTextAtSize(candidate, size) <= width) {
-      line = candidate;
-      continue;
-    }
-    if (line) lines.push(line);
-    line = "";
-    for (const character of word) {
-      const next = line + character;
-      if (font.widthOfTextAtSize(next, size) <= width) {
-        line = next;
-      } else {
-        if (line) lines.push(line);
-        line = character;
-      }
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
 
 export async function createTimesheetPdf(
   rows: readonly TimesheetRow[],
@@ -44,8 +13,7 @@ export async function createTimesheetPdf(
   includeTask: boolean,
 ) {
   const document = await PDFDocument.create();
-  const regular = await document.embedFont(StandardFonts.Helvetica);
-  const bold = await document.embedFont(StandardFonts.HelveticaBold);
+  const { regular, bold } = await embedFonts(document);
   const pageSize: [number, number] = [PageSizes.A4[1], PageSizes.A4[0]];
   const margin = 36;
   const gap = 8;
@@ -65,9 +33,9 @@ export async function createTimesheetPdf(
   const widths = weights.map(
     (weight) => (availableWidth * weight) / totalWeight,
   );
+  const period = timesheetPeriodFormatter(timezone);
   const rowValues = (row: TimesheetRow) => [
-    formatTimesheetDate(row.startedAt, timezone),
-    formatTimesheetEnd(row, timezone),
+    ...period(row),
     row.clientName,
     row.projectName,
     ...(includeTask ? [row.taskName ?? "Sem tarefa"] : []),
@@ -102,7 +70,7 @@ export async function createTimesheetPdf(
     });
     let x = margin;
     labels.forEach((label, index) => {
-      const lines = wrapText(label, widths[index] - 10, bold, 8);
+      const lines = wrapText(label, bold, 8, widths[index] - 10);
       lines.forEach((line, lineIndex) =>
         page.drawText(line, {
           x: x + 5,
@@ -121,7 +89,7 @@ export async function createTimesheetPdf(
   for (const row of rows) {
     const values = rowValues(row);
     const wrapped = values.map((value, index) =>
-      wrapText(value, widths[index] - 10, regular, 8),
+      wrapText(value, regular, 8, widths[index] - 10),
     );
     const lineCount = Math.max(...wrapped.map((cell) => cell.length));
     let lineOffset = 0;

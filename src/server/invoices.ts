@@ -87,6 +87,7 @@ const exclusionMessages: Record<InvoiceExclusionReason, string> = {
   "already-invoiced": "Já incluído em uma fatura válida.",
 };
 
+/** Pass a table-qualified id: Drizzle drops the qualifier in single-table selects. */
 export function hasValidInvoice(recordId: SQLWrapper) {
   return sql<number>`exists (
     select 1 from invoice_record
@@ -122,7 +123,8 @@ async function buildPreview(
     FROM time_record tr
     LEFT JOIN project p ON p.id = tr.project_id
     WHERE tr.started_at < ${endAt}
-      AND (tr.ended_at IS NULL OR tr.ended_at >= ${startAt})
+      AND (tr.ended_at IS NULL
+        OR (tr.ended_at > ${startAt} AND tr.ended_at > tr.started_at))
       AND (
         (tr.project_id IS NOT NULL AND p.client_id = ${values.clientId})
         OR (

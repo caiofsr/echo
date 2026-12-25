@@ -184,6 +184,49 @@ test("interpreta o dia local no fuso e atravessa a mudança de horário", () => 
   );
 });
 
+test("começa o dia no primeiro instante existente quando o horário de verão pula a meia-noite", () => {
+  for (const [day, timezone, start] of [
+    ["2026-09-06", "America/Santiago", "2026-09-06T04:00:00Z"],
+    ["2026-04-24", "Africa/Cairo", "2026-04-23T22:00:00Z"],
+    ["2018-11-04", "America/Sao_Paulo", "2018-11-04T03:00:00Z"],
+  ])
+    expect(dayStartSeconds(day, timezone)).toBe(seconds(start));
+});
+
+test("prévia ignora registro sem duração e o que termina quando o período começa", async () => {
+  const { db, directory, invoices, timer } = await setup();
+  await timer.savePreferences({
+    hourlyRateCents: 0,
+    currency: "BRL",
+    timezone: "UTC",
+  });
+  const { client, project } = await createClientAndProject(directory);
+  await saveRecord(timer, {
+    startedAt: seconds("2026-05-31T23:00:00Z"),
+    endedAt: seconds("2026-06-01T00:00:00Z"),
+    projectId: project.id,
+  });
+  const instant = seconds("2026-06-10T12:00:00Z");
+  await db.insert(timeRecord).values({
+    startedAt: instant,
+    endedAt: instant,
+    projectId: project.id,
+    clientId: client.id,
+    hourlyRateCents: 10000,
+    currency: "BRL",
+  });
+
+  const preview = await invoices.preview({
+    clientId: client.id,
+    from: "2026-06-01",
+    to: "2026-06-30",
+    currency: "BRL",
+  });
+
+  expect(preview.lines).toEqual([]);
+  expect(preview.exclusions).toEqual([]);
+});
+
 test("prévia inclui somente registros encerrados do cliente e inteiros no período", async () => {
   const { db, directory, invoices, timer } = await setup();
   await timer.savePreferences({

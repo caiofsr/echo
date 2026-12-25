@@ -2,22 +2,9 @@ import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { accessQueryOptions } from "../queries/access";
 import { LoginForm } from "../components/auth/login-form";
+import { safeDestination } from "../lib/safe-destination";
 import { EchoIcon } from "../components/ui/icons";
 
-const destinations = ["/", "/hours", "/invoices", "/clients", "/settings"];
-function safeDestination(value: unknown) {
-  if (
-    typeof value !== "string" ||
-    !value.startsWith("/") ||
-    value.startsWith("//")
-  )
-    return "/";
-  const url = new URL(value, "https://echo.invalid");
-  return url.origin === "https://echo.invalid" &&
-    destinations.includes(url.pathname)
-    ? `${url.pathname}${url.search}${url.hash}`
-    : "/";
-}
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>) => ({
     destination: safeDestination(search.destination),
